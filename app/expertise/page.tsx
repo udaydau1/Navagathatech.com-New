@@ -4,18 +4,9 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ClientMotionWrapper } from "@/components/ClientMotionWrapper";
 import {
     Code2,
-    Cpu,
-    Database,
-    Globe,
-    Layers,
-    Layout,
     Server,
-    ShieldCheck,
-    Smartphone,
     Zap,
     Cloud,
-    Settings,
-    Search,
     CheckCircle2,
     ArrowRight
 } from "lucide-react";
@@ -58,8 +49,8 @@ const technologies = [
 ];
 
 export const metadata: Metadata = {
-    title: "Our Expertise",
-    description: "Explore our deep expertise across software technologies, platforms and domains. From legacy AS400 to modern AI and Cloud architectures.",
+    title: "Technology Areas",
+    description: "Explore technology areas that may be relevant to software delivery and application modernization engagements.",
     keywords: [
         "IT Expertise",
         "Technology Stack",
@@ -73,13 +64,14 @@ export const metadata: Metadata = {
         "Software Development"
     ],
     openGraph: {
-        title: "Our Expertise | Navagatha Tech",
-        description: "Deep expertise across Enterprise Systems, Digital Transformation, Software Innovation, and Cloud Infrastructure.",
+        title: "Technology Areas | Navagatha Tech",
+        description: "Technology areas that may be relevant to software delivery and modernization engagements.",
         url: "https://www.navagathatech.com/expertise",
     },
     alternates: {
         canonical: "/expertise",
     },
+    robots: { index: false, follow: true },
 };
 
 export default function ExpertisePage() {
@@ -104,11 +96,11 @@ export default function ExpertisePage() {
                             transition={{ duration: 0.8 }}
                         >
                             <h1 className="text-4xl md:text-7xl font-extrabold text-primary mb-8 leading-tight">
-                                Deep Expertise <br />
-                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">Across the Spectrum</span>
+                                Technology Areas <br />
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">For Software Delivery</span>
                             </h1>
                             <p className="text-lg md:text-xl text-foreground-muted leading-relaxed">
-                                We bring together the precision of legacy systems and the speed of modern innovation. Our deep domain knowledge across manufacturing, logistics, retail and fintech ensures your technology is a strategic asset.
+                                These technologies and domains indicate areas we can discuss. Specific experience, suitable roles and availability are confirmed against each project before a proposal is made.
                             </p>
                         </ClientMotionWrapper>
                     </div>
@@ -146,12 +138,12 @@ export default function ExpertisePage() {
                     </section>
 
                     {/* Tech Stack Grid */}
-                    <section className="py-24 bg-primary text-white rounded-[60px] relative overflow-hidden mb-32">
-                        <div className="absolute top-0 right-0 w-1/3 h-full bg-white/5 skew-x-12 translate-x-1/2" />
+                    <section className="py-24 bg-background-alt text-primary rounded-[60px] relative overflow-hidden mb-32">
+                        <div className="absolute top-0 right-0 w-1/3 h-full bg-primary/5 skew-x-12 translate-x-1/2" />
                         <div className="container px-12 relative z-10">
                             <div className="max-w-3xl mb-16">
-                                <h2 className="text-3xl md:text-5xl font-bold mb-6">Our Technology DNA</h2>
-                                <p className="text-lg opacity-70">
+                                <h2 className="text-3xl md:text-5xl font-bold text-primary mb-6">Our Technology DNA</h2>
+                                <p className="text-lg text-foreground-muted">
                                     We maintain active proficiency in a wide array of platforms and languages, ensuring we always pick the right tool for your specific challenge.
                                 </p>
                             </div>
@@ -159,12 +151,12 @@ export default function ExpertisePage() {
                             <div className="grid md:grid-cols-5 gap-12">
                                 {technologies.map((techSet, idx) => (
                                     <div key={idx} className="space-y-6">
-                                        <h4 className="text-secondary font-bold uppercase tracking-widest text-xs border-b border-white/10 pb-4">
+                                        <h4 className="text-secondary font-bold uppercase tracking-widest text-xs border-b border-gray-200 pb-4">
                                             {techSet.category}
                                         </h4>
                                         <ul className="space-y-3">
                                             {techSet.items.map((tech) => (
-                                                <li key={tech} className="flex items-center gap-2 text-sm font-medium opacity-80 hover:opacity-100 transition-opacity">
+                                                <li key={tech} className="flex items-center gap-2 text-sm font-medium text-foreground-muted hover:text-primary transition-colors">
                                                     <CheckCircle2 size={14} className="text-secondary" />
                                                     {tech}
                                                 </li>
@@ -182,7 +174,7 @@ export default function ExpertisePage() {
                         whileInView={{ opacity: 1, y: 0 }}
                         className="text-center"
                     >
-                        <h3 className="text-3xl font-bold text-primary mb-8">Ready to see our expertise in action?</h3>
+                        <h3 className="text-3xl font-bold text-primary mb-8">Have a requirement to discuss?</h3>
                         <div className="flex flex-wrap justify-center gap-6">
                             <Link
                                 href="/case-studies"

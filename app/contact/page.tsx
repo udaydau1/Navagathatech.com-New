@@ -3,7 +3,7 @@ import { ContactPageContent } from "./ContactPageContent";
 
 export const metadata: Metadata = {
     title: "Contact Us",
-    description: "Get in touch with Navagatha Tech for IT services, digital transformation, enterprise solutions and technology consulting. We're here to help transform your business.",
+    description: "Discuss a software project, subcontracting partnership or dedicated engineering requirement with Navagatha Tech.",
     keywords: [
         "Contact Navagatha Tech",
         "IT Services Contact",

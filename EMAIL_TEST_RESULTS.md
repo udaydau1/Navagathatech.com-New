@@ -78,7 +78,7 @@ Your contact form emails include:
    ```
    Settings → Environment Variables
    Name: RESEND_API_KEY
-   Value: re_5J7JctVu_31fmm9ZCLPrvJb7XRRnUxtcZ
+   Value: [REDACTED — rotate in Resend]
    ```
 
 2. **Verify Domain (Recommended)**

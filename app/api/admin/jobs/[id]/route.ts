@@ -25,7 +25,7 @@ export async function PATCH(
         }
 
         return NextResponse.json(updated);
-    } catch (error) {
+    } catch {
         return NextResponse.json({ message: "Failed to update job" }, { status: 500 });
     }
 }
@@ -47,7 +47,7 @@ export async function DELETE(
             return NextResponse.json({ message: "Job not found" }, { status: 404 });
         }
         return NextResponse.json({ success: true });
-    } catch (error) {
+    } catch {
         return NextResponse.json({ message: "Failed to delete job" }, { status: 500 });
     }
 }

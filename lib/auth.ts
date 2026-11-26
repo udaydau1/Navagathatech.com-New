@@ -1,6 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
-import { NextRequest, NextResponse } from "next/server";
 
 const JWT_SECRET = new TextEncoder().encode(
     process.env.JWT_SECRET || "default_secret_for_dev_change_in_prod"
@@ -58,7 +57,7 @@ export async function getSession() {
     try {
         const { payload } = await jwtVerify(token, JWT_SECRET);
         return payload as { email: string };
-    } catch (e) {
+    } catch {
         return null;
     }
 }

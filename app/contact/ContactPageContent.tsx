@@ -3,13 +3,14 @@
 import { useState, useEffect, Suspense } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSearchParams } from "next/navigation";
-import { Mail, Phone, MapPin, Send, CheckCircle2, ChevronRight, Briefcase, TrendingUp, Mic2, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { Mail, Phone, MapPin, Send, CheckCircle2, ChevronRight, Briefcase, Handshake, Users2, type LucideIcon } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { getContactPageSchema } from "@/lib/schema";
 
-type InquiryTypeId = "services" | "investor" | "media";
+type InquiryTypeId = "project" | "partnership" | "resourcing";
 
 type InquiryType = {
     id: InquiryTypeId;
@@ -27,37 +28,34 @@ type ContactFormData = {
 };
 
 const inquiryTypes: InquiryType[] = [
-    { id: 'services', label: 'Request for Services', icon: Briefcase },
-    { id: 'investor', label: 'Investor Information', icon: TrendingUp },
-    { id: 'media', label: 'Media Contacts', icon: Mic2 },
+    { id: 'project', label: 'Software project', icon: Briefcase },
+    { id: 'partnership', label: 'Subcontracting / white-label', icon: Handshake },
+    { id: 'resourcing', label: 'Dedicated resources', icon: Users2 },
 ];
-
-const fadeIn = {
-    initial: { opacity: 0, y: 30 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.8 }
-};
 
 function ContactForm() {
     const searchParams = useSearchParams();
     const subjectParam = searchParams.get("subject");
 
-    const [selectedType, setSelectedType] = useState<InquiryTypeId>("services");
+    const [selectedType, setSelectedType] = useState<InquiryTypeId>("project");
     const [formData, setFormData] = useState<ContactFormData>({
         name: "",
         email: "",
         company: "",
-        subject: "Request for Services",
+        subject: "Software project enquiry",
         message: "",
-        country: "India"
+        country: ""
     });
 
     useEffect(() => {
         if (subjectParam) {
+            const subject = subjectParam.toLowerCase();
+            if (/partner|subcontract|white-label/.test(subject)) setSelectedType("partnership");
+            else if (/developer|resource/.test(subject)) setSelectedType("resourcing");
             setFormData(prev => ({
                 ...prev,
-                subject: subjectParam,
-                message: `Hi Navagatha Team,\n\nI am writing to express my interest in the ${subjectParam} position. [Please attach details/resume link here]`
+                subject: subjectParam.slice(0, 160),
+                message: `Hello Navagatha Tech,\n\nI would like to discuss: ${subjectParam.slice(0, 160)}.\n\nMy requirements are:`
             }));
         }
     }, [subjectParam]);
@@ -86,7 +84,7 @@ function ContactForm() {
 
             if (response.ok && result.success) {
                 setStatus("success");
-                setFormData({ name: "", email: "", company: "", subject: formData.subject, message: "", country: "India" });
+                setFormData({ name: "", email: "", company: "", subject: formData.subject, message: "", country: "" });
             } else {
                 setErrorMessage(result.message || "An unexpected error occurred.");
                 setStatus("error");
@@ -130,7 +128,7 @@ function ContactForm() {
                 <div className="p-1 w-full bg-gradient-to-r from-gray-100 to-transparent my-10" />
 
                 <div className="space-y-8">
-                    <div className="flex items-center gap-4 group cursor-pointer">
+                    <a href="mailto:info@navagathatech.com" className="flex items-center gap-4 group">
                         <div className="p-4 bg-primary rounded-xl text-white group-hover:bg-secondary transition-colors">
                             <Mail size={24} />
                         </div>
@@ -138,8 +136,8 @@ function ContactForm() {
                             <p className="text-sm text-gray-400 font-bold uppercase tracking-wider">Mail us at</p>
                             <p className="text-xl font-bold text-primary">info@navagathatech.com</p>
                         </div>
-                    </div>
-                    <div className="flex items-center gap-4 group cursor-pointer">
+                    </a>
+                    <a href="tel:+912245705334" className="flex items-center gap-4 group">
                         <div className="p-4 bg-primary/5 rounded-xl text-primary group-hover:bg-primary group-hover:text-white transition-colors">
                             <Phone size={24} />
                         </div>
@@ -147,13 +145,13 @@ function ContactForm() {
                             <p className="text-sm text-gray-400 font-bold uppercase tracking-wider">Business Support</p>
                             <p className="text-xl font-bold text-primary">+91 22 45705334</p>
                         </div>
-                    </div>
+                    </a>
                 </div>
 
                 <div className="bg-primary/5 p-8 rounded-3xl border border-primary/5">
-                    <h4 className="font-bold text-primary mb-3">Response Promise</h4>
+                    <h4 className="font-bold text-primary mb-3">What happens next</h4>
                     <p className="text-sm text-gray-600 leading-relaxed">
-                        We aim to process all enterprise inquiries within one business day. Our global network ensures support across all time zones.
+                        We review each enquiry and follow up using the contact details you provide. Please include your target timing and the skills or outcomes you need.
                     </p>
                 </div>
             </motion.div>
@@ -164,17 +162,17 @@ function ContactForm() {
                 animate={{ opacity: 1 }}
                 className="lg:col-span-8"
             >
-                {/* Inquiry Selection Boxes (Only shown if NOT a job application) */}
-                {!subjectParam && (
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                {/* Choose the enquiry path */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
                         {inquiryTypes.map((type) => (
                             <button
                                 key={type.id}
                                 onClick={() => handleTypeChange(type.id, type.label)}
+                                aria-pressed={selectedType === type.id}
                                 className={`group flex flex-col items-center justify-center p-8 rounded-2xl border-2 transition-all duration-500 ${selectedType === type.id
                                     ? 'border-primary bg-primary text-white shadow-2xl scale-[1.03]'
                                     : 'border-gray-200 bg-white hover:border-primary/30 hover:shadow-xl'
-                                    }`}
+                                    } focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-secondary/50`}
                             >
                                 <div className={`p-4 rounded-xl mb-4 transition-colors ${selectedType === type.id ? 'bg-white/10' : 'bg-primary/5 group-hover:bg-primary/10'
                                     }`}>
@@ -183,13 +181,14 @@ function ContactForm() {
                                 <span className="text-sm font-bold tracking-tight">{type.label}</span>
                             </button>
                         ))}
-                    </div>
-                )}
+                </div>
 
                 <AnimatePresence mode="wait">
                     {status === "success" ? (
                         <motion.div
                             key="success"
+                            role="status"
+                            aria-live="polite"
                             initial={{ opacity: 0, scale: 0.95 }}
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0 }}
@@ -200,7 +199,7 @@ function ContactForm() {
                             </div>
                             <h2 className="text-4xl font-bold text-primary mb-4">Submission Successful</h2>
                             <p className="text-xl text-gray-500 mb-10 max-w-md">
-                                Your request regarding <strong>{formData.subject}</strong> has been logged. We&apos;ll be in touch with you shortly.
+                                Your message has been sent to our team. We will review it and reply if we can support your request.
                             </p>
                             <button
                                 onClick={() => setStatus("idle")}
@@ -219,13 +218,13 @@ function ContactForm() {
                         >
                             <div className="mb-10">
                                 <h3 className="text-2xl font-bold text-primary mb-2">
-                                    {subjectParam ? "Submit Application" : "Connect with our team"}
+                                    {subjectParam ? "Tell us about your requirement" : "Start a project or partnership conversation"}
                                 </h3>
-                                <p className="text-gray-500">Provide your details below and we will get back to you.</p>
+                                <p className="text-gray-500">Share enough context for us to understand the request and assess whether we are a fit.</p>
                             </div>
 
                             {status === "error" && (
-                                <div className="mb-8 p-5 bg-red-50 text-red-600 rounded-2xl text-sm font-bold border border-red-100 flex gap-3 items-center">
+                                <div role="alert" className="mb-8 p-5 bg-red-50 text-red-700 rounded-2xl text-sm font-bold border border-red-100 flex gap-3 items-center">
                                     <div className="w-2 h-2 rounded-full bg-red-600 animate-ping" />
                                     {errorMessage || "Error processing request. Please try again or email info@navagathatech.com"}
                                 </div>
@@ -235,57 +234,57 @@ function ContactForm() {
                                 <div className="grid md:grid-cols-2 gap-8">
                                     <div className="relative">
                                         <input
-                                            type="text" required
+                                            id="contact-name" name="name" autoComplete="name" maxLength={150} type="text" required
                                             placeholder=" "
                                             value={formData.name}
                                             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                            className="peer w-full pt-8 pb-3 bg-transparent border-b-2 border-gray-100 focus:border-primary transition-all outline-none text-lg font-medium"
+                                            className="peer w-full pt-8 pb-3 bg-transparent border-b-2 border-gray-100 focus:border-primary transition-all outline-none focus-visible:ring-2 focus-visible:ring-primary text-lg font-medium"
                                         />
-                                        <label className="absolute left-0 top-0 text-sm font-bold text-gray-400 uppercase tracking-widest transition-all peer-placeholder-shown:top-8 peer-placeholder-shown:text-gray-300 peer-focus:top-0 peer-focus:text-primary">Full Name *</label>
+                                        <label htmlFor="contact-name" className="absolute left-0 top-0 text-sm font-bold text-gray-600 uppercase tracking-widest transition-all peer-placeholder-shown:top-8 peer-placeholder-shown:text-gray-500 peer-focus:top-0 peer-focus:text-primary">Full Name *</label>
                                     </div>
                                     <div className="relative">
                                         <input
-                                            type="email" required
+                                            id="contact-email" name="email" autoComplete="email" maxLength={254} type="email" required
                                             placeholder=" "
                                             value={formData.email}
                                             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                            className="peer w-full pt-8 pb-3 bg-transparent border-b-2 border-gray-100 focus:border-primary transition-all outline-none text-lg font-medium"
+                                            className="peer w-full pt-8 pb-3 bg-transparent border-b-2 border-gray-100 focus:border-primary transition-all outline-none focus-visible:ring-2 focus-visible:ring-primary text-lg font-medium"
                                         />
-                                        <label className="absolute left-0 top-0 text-sm font-bold text-gray-400 uppercase tracking-widest transition-all peer-placeholder-shown:top-8 peer-placeholder-shown:text-gray-300 peer-focus:top-0 peer-focus:text-primary">Work Email *</label>
+                                        <label htmlFor="contact-email" className="absolute left-0 top-0 text-sm font-bold text-gray-600 uppercase tracking-widest transition-all peer-placeholder-shown:top-8 peer-placeholder-shown:text-gray-500 peer-focus:top-0 peer-focus:text-primary">Work Email *</label>
                                     </div>
                                 </div>
 
                                 <div className="grid md:grid-cols-2 gap-8">
                                     <div className="relative">
                                         <input
-                                            type="text"
+                                            id="contact-company" name="company" autoComplete="organization" maxLength={200} type="text"
                                             placeholder=" "
                                             value={formData.company}
                                             onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                                            className="peer w-full pt-8 pb-3 bg-transparent border-b-2 border-gray-100 focus:border-primary transition-all outline-none text-lg font-medium"
+                                            className="peer w-full pt-8 pb-3 bg-transparent border-b-2 border-gray-100 focus:border-primary transition-all outline-none focus-visible:ring-2 focus-visible:ring-primary text-lg font-medium"
                                         />
-                                        <label className="absolute left-0 top-0 text-sm font-bold text-gray-400 uppercase tracking-widest transition-all peer-placeholder-shown:top-8 peer-placeholder-shown:text-gray-300 peer-focus:top-0 peer-focus:text-primary">Company / Organization</label>
+                                        <label htmlFor="contact-company" className="absolute left-0 top-0 text-sm font-bold text-gray-600 uppercase tracking-widest transition-all peer-placeholder-shown:top-8 peer-placeholder-shown:text-gray-500 peer-focus:top-0 peer-focus:text-primary">Company / Organization</label>
                                     </div>
                                     <div className="relative">
                                         <input
-                                            type="text" required
+                                            id="contact-country" name="country" autoComplete="country-name" maxLength={100} type="text" required
                                             placeholder=" "
                                             value={formData.country}
                                             onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-                                            className="peer w-full pt-8 pb-3 bg-transparent border-b-2 border-gray-100 focus:border-primary transition-all outline-none text-lg font-medium"
+                                            className="peer w-full pt-8 pb-3 bg-transparent border-b-2 border-gray-100 focus:border-primary transition-all outline-none focus-visible:ring-2 focus-visible:ring-primary text-lg font-medium"
                                         />
-                                        <label className="absolute left-0 top-0 text-sm font-bold text-gray-400 uppercase tracking-widest transition-all peer-placeholder-shown:top-8 peer-placeholder-shown:text-gray-300 peer-focus:top-0 peer-focus:text-primary">Country / Region *</label>
+                                        <label htmlFor="contact-country" className="absolute left-0 top-0 text-sm font-bold text-gray-600 uppercase tracking-widest transition-all peer-placeholder-shown:top-8 peer-placeholder-shown:text-gray-500 peer-focus:top-0 peer-focus:text-primary">Country / Region *</label>
                                     </div>
                                 </div>
 
                                 <div className="space-y-3">
-                                    <label className="text-sm font-bold text-gray-400 uppercase tracking-widest">Inquiry Message *</label>
+                                    <label htmlFor="contact-message" className="text-sm font-bold text-gray-400 uppercase tracking-widest">Project or partnership details *</label>
                                     <textarea
-                                        required rows={4}
-                                        placeholder="Briefly describe what you&apos;re looking for..."
+                                        id="contact-message" name="message" required rows={5} maxLength={10000}
+                                        placeholder="What are you looking to build or deliver? Include the skills needed, target start date, expected duration, and any delivery or confidentiality requirements."
                                         value={formData.message}
                                         onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                                        className="w-full p-6 bg-gray-50 border-2 border-gray-50 rounded-[24px] focus:bg-white focus:border-primary/20 transition-all outline-none text-lg resize-none"
+                                        className="w-full p-6 bg-gray-50 border-2 border-gray-50 rounded-[24px] focus:bg-white focus:border-primary/20 transition-all outline-none focus-visible:ring-2 focus-visible:ring-primary text-lg resize-none"
                                     />
                                 </div>
 
@@ -304,8 +303,8 @@ function ContactForm() {
                                             </>
                                         )}
                                     </button>
-                                    <p className="text-xs text-gray-400 leading-relaxed max-w-xs">
-                                        By submitting this form, you agree to our privacy policy and our team reaching out to you.
+                                    <p className="text-xs text-gray-600 leading-relaxed max-w-xs">
+                                        We will use these details to respond to your enquiry. See our <Link className="underline text-primary" href="/privacy-policy">Privacy Notice</Link> for information about form data.
                                     </p>
                                 </div>
                             </form>

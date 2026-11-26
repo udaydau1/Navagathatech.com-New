@@ -1,19 +1,11 @@
 "use client";
 
-import { useState, useEffect, Suspense, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, Suspense, useRef } from "react";
+import { motion } from "framer-motion";
 import { useSearchParams } from "next/navigation";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { Send, Upload, FileText, CheckCircle2, ChevronLeft, MapPin, Briefcase } from "lucide-react";
+import { Send, Upload, FileText, CheckCircle2, ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-
-const fadeIn = {
-    initial: { opacity: 0, y: 20 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6 }
-};
 
 function ApplicationForm() {
     const searchParams = useSearchParams();
@@ -175,7 +167,7 @@ function ApplicationForm() {
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-xs font-bold text-primary uppercase tracking-widest pl-1">CV / Resume (PDF/DOC) *</label>
+                    <label className="text-xs font-bold text-primary uppercase tracking-widest pl-1">CV / Resume (PDF, DOC, or DOCX) *</label>
                     <div
                         onClick={() => fileInputRef.current?.click()}
                         className={`cursor-pointer w-full p-8 border-2 border-dashed rounded-3xl flex flex-col items-center justify-center transition-all ${file ? 'border-primary bg-primary/5' : 'border-gray-200 bg-gray-50 hover:border-primary/50'}`}
@@ -199,7 +191,7 @@ function ApplicationForm() {
                             <>
                                 <Upload size={32} className="text-primary/40 mb-3" />
                                 <p className="font-bold text-primary/60">Upload CV</p>
-                                <p className="text-xs text-gray-400 mt-1">Accepts PDF, DOCX (Max 5MB)</p>
+                                <p className="text-xs text-gray-400 mt-1">Accepts PDF, DOC, or DOCX (max 5 MB)</p>
                             </>
                         )}
                     </div>

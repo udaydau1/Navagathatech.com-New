@@ -38,7 +38,7 @@ export default function LoginPage() {
             } else {
                 setError(data.message || "Failed to send OTP.");
             }
-        } catch (err) {
+        } catch {
             setError("Something went wrong. Please try again.");
         } finally {
             setLoading(false);
@@ -64,7 +64,7 @@ export default function LoginPage() {
             } else {
                 setError(data.message || "Invalid OTP.");
             }
-        } catch (err) {
+        } catch {
             setError("Failed to verify. Please try again.");
         } finally {
             setLoading(false);

@@ -10,18 +10,18 @@ import { useRouter } from "next/navigation";
 
 const navigation = [
     { name: "Home", href: "/" },
-    { name: "About Us", href: "/#about" },
-    { name: "Capabilities", href: "/#capabilities" },
+    { name: "Development", href: "/software-development" },
     {
-        name: "Our Expertise",
+        name: "Partners",
         href: "#",
         subItems: [
-            { name: "Services", href: "/services" },
-            { name: "Expertise", href: "/expertise" },
-            { name: "Case Studies", href: "/case-studies" },
+            { name: "IT Subcontracting", href: "/it-subcontracting" },
+            { name: "Technology Partnerships", href: "/technology-partnerships" },
+            { name: "Hire Dedicated Developers", href: "/hire-dedicated-developers" },
         ]
     },
-    { name: "Careers", href: "/careers" },
+    { name: "Services", href: "/services" },
+    { name: "About", href: "/#about" },
 ];
 
 export function Header() {
@@ -83,7 +83,7 @@ export function Header() {
         >
             <div className="container mx-auto px-6 flex items-center justify-between">
                 <Link href="/" className="flex items-center gap-2 group relative z-[60]">
-                    <div className="relative h-10 md:h-14 w-[180px] md:w-[380px] transition-all">
+                    <div className="relative h-10 md:h-14 w-[180px] lg:w-[250px] transition-all">
                         <Image
                             src="/images/logo_navagatha.png"
                             alt="Navagatha Tech"
@@ -95,7 +95,7 @@ export function Header() {
                 </Link>
 
                 {/* Desktop Navigation */}
-                <nav className="hidden md:flex items-center gap-8">
+                <nav className="hidden lg:flex items-center gap-4 xl:gap-6">
                     {navigation.map((item) => (
                         item.subItems ? (
                             <div
@@ -105,7 +105,9 @@ export function Header() {
                                 onMouseLeave={() => setExpertiseDropdownOpen(false)}
                             >
                                 <button
-                                    className="flex items-center gap-1 text-sm font-medium text-foreground-muted hover:text-primary transition-colors py-2"
+                                    aria-expanded={expertiseDropdownOpen}
+                                    onFocus={() => setExpertiseDropdownOpen(true)}
+                                    className="flex items-center gap-1 whitespace-nowrap text-sm font-medium text-gray-600 hover:text-primary transition-colors py-2"
                                 >
                                     {item.name}
                                     <ChevronDown size={14} className={cn("transition-transform", expertiseDropdownOpen && "rotate-180")} />
@@ -116,14 +118,14 @@ export function Header() {
                                             initial={{ opacity: 0, y: 10 }}
                                             animate={{ opacity: 1, y: 0 }}
                                             exit={{ opacity: 0, y: 10 }}
-                                            className="absolute left-0 top-full pt-1 w-48 z-50"
+                                            className="absolute left-0 top-full pt-1 w-72 z-50"
                                         >
-                                            <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-2">
+                                            <div className="bg-background-alt rounded-xl shadow-xl border border-gray-100 py-2 max-h-[75vh] overflow-y-auto">
                                                 {item.subItems.map((sub) => (
                                                     <Link
                                                         key={sub.name}
                                                         href={sub.href}
-                                                        className="block px-4 py-2.5 text-sm font-medium text-foreground-muted hover:text-primary hover:bg-gray-50 transition-all"
+                                                        className="block px-4 py-2.5 text-sm font-medium text-gray-600 hover:text-primary hover:bg-gray-50 transition-all"
                                                         onClick={() => setExpertiseDropdownOpen(false)}
                                                     >
                                                         {sub.name}
@@ -138,7 +140,7 @@ export function Header() {
                             <Link
                                 key={item.name}
                                 href={item.href}
-                                className="text-sm font-medium text-foreground-muted hover:text-primary transition-colors relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-secondary after:transition-all hover:after:w-full"
+                                className="whitespace-nowrap text-sm font-medium text-gray-600 hover:text-primary transition-colors relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-secondary after:transition-all hover:after:w-full"
                             >
                                 {item.name}
                             </Link>
@@ -149,7 +151,7 @@ export function Header() {
                         <div className="relative">
                             <button
                                 onClick={() => setDropdownOpen(!dropdownOpen)}
-                                className="flex items-center gap-2 text-sm font-bold text-primary px-4 py-2 bg-primary/5 border border-primary/10 rounded-full hover:bg-secondary hover:text-primary transition-all transition-colors"
+                                className="flex items-center gap-2 text-sm font-bold text-primary px-4 py-2 bg-gray-50 border border-gray-200 rounded-full hover:bg-secondary hover:text-primary transition-all transition-colors"
                             >
                                 <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
                                 {isAdmin ? "Admin Panel" : userEmail.split("@")[0]}
@@ -166,7 +168,7 @@ export function Header() {
                                             initial={{ opacity: 0, y: 10 }}
                                             animate={{ opacity: 1, y: 0 }}
                                             exit={{ opacity: 0, y: 10 }}
-                                            className="absolute right-0 mt-3 w-48 bg-white rounded-2xl shadow-xl shadow-primary/10 border border-gray-100 py-2 z-20"
+                                            className="absolute right-0 mt-3 w-48 bg-background-alt rounded-2xl shadow-xl shadow-black/10 border border-gray-100 py-2 z-20"
                                         >
                                             <div className="px-4 py-3 border-b border-gray-50 mb-1">
                                                 <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Signed in as</p>
@@ -196,28 +198,22 @@ export function Header() {
                                 )}
                             </AnimatePresence>
                         </div>
-                    ) : (
-                        <Link
-                            href="/login"
-                            className="text-sm font-bold text-primary/60 hover:text-primary transition-all px-3 py-1.5 rounded-lg hover:bg-primary/5"
-                        >
-                            Login
-                        </Link>
-                    )}
+                    ) : null}
 
                     <Link
-                        href="/contact"
-                        className="px-5 py-2.5 bg-primary text-white text-sm font-semibold rounded-full hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 hover:shadow-primary/30 active:scale-95"
+                        href="/contact?subject=Software%20project%20enquiry"
+                        className="whitespace-nowrap px-4 py-2.5 bg-primary text-white text-sm font-semibold rounded-full hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 hover:shadow-primary/30 active:scale-95"
                     >
-                        Contact Us
+                        Discuss Project
                     </Link>
                 </nav>
 
                 {/* Mobile Menu Button */}
                 <button
-                    className="md:hidden p-2 text-primary relative z-[60] hover:bg-primary/5 rounded-lg transition-colors"
+                    className="lg:hidden p-2 text-primary relative z-[60] hover:bg-primary/5 rounded-lg transition-colors"
                     onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                    aria-label="Toggle Menu"
+                    aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                    aria-expanded={mobileMenuOpen}
                 >
                     {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
                 </button>
@@ -231,7 +227,7 @@ export function Header() {
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: "100%" }}
                         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                        className="fixed inset-0 z-50 bg-white md:hidden pt-24 pb-10 px-6 flex flex-col h-screen"
+                        className="fixed inset-0 z-50 bg-white lg:hidden pt-24 pb-10 px-6 flex flex-col min-h-dvh overflow-y-auto"
                     >
                         <div className="flex flex-col gap-2 mt-8">
                             {navigation.map((item, idx) => (
@@ -244,7 +240,7 @@ export function Header() {
                                     {item.subItems ? (
                                         <div className="flex flex-col">
                                             <div
-                                                className="text-3xl font-bold text-primary py-4 block border-b border-gray-50 flex items-center justify-between group"
+                                                className="text-3xl font-semibold text-primary py-4 block border-b border-gray-50 flex items-center justify-between group"
                                                 onClick={() => setExpertiseDropdownOpen(!expertiseDropdownOpen)}
                                             >
                                                 {item.name}
@@ -262,7 +258,7 @@ export function Header() {
                                                             <Link
                                                                 key={sub.name}
                                                                 href={sub.href}
-                                                                className="text-xl font-bold text-primary/80 px-4 py-4 block flex items-center justify-between group pl-8"
+                                                                className="text-xl font-semibold text-primary/80 px-4 py-4 block flex items-center justify-between group pl-8"
                                                                 onClick={() => {
                                                                     setMobileMenuOpen(false);
                                                                     setExpertiseDropdownOpen(false);
@@ -279,7 +275,7 @@ export function Header() {
                                     ) : (
                                         <Link
                                             href={item.href}
-                                            className="text-3xl font-bold text-primary py-4 block border-b border-gray-50 flex items-center justify-between group"
+                                            className="text-3xl font-semibold text-primary py-4 block border-b border-gray-50 flex items-center justify-between group"
                                             onClick={() => setMobileMenuOpen(false)}
                                         >
                                             {item.name}
@@ -298,7 +294,7 @@ export function Header() {
                                     <div className="space-y-2">
                                         <Link
                                             href={isAdmin ? "/admin" : "#"}
-                                            className="text-3xl font-bold text-primary py-4 block border-b border-gray-50 flex items-center justify-between group"
+                                            className="text-3xl font-semibold text-primary py-4 block border-b border-gray-50 flex items-center justify-between group"
                                             onClick={() => setMobileMenuOpen(false)}
                                         >
                                             {isAdmin ? "Admin Dashboard" : "My Account"}
@@ -306,7 +302,7 @@ export function Header() {
                                         </Link>
                                         <button
                                             onClick={handleLogout}
-                                            className="text-3xl font-bold text-red-500 py-4 block border-b border-gray-50 w-full text-left flex items-center justify-between group"
+                                            className="text-3xl font-semibold text-red-500 py-4 block border-b border-gray-50 w-full text-left flex items-center justify-between group"
                                         >
                                             Sign out
                                             <LogOut size={24} className="opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -315,7 +311,7 @@ export function Header() {
                                 ) : (
                                     <Link
                                         href="/login"
-                                        className="text-3xl font-bold text-primary py-4 block border-b border-gray-50 flex items-center justify-between group"
+                                        className="text-3xl font-semibold text-primary py-4 block border-b border-gray-50 flex items-center justify-between group"
                                         onClick={() => setMobileMenuOpen(false)}
                                     >
                                         Employee Login
@@ -333,14 +329,14 @@ export function Header() {
                         >
                             <Link
                                 href="/contact"
-                                className="w-full text-center px-8 py-5 bg-primary text-white text-xl font-bold rounded-2xl flex items-center justify-center gap-3 shadow-2xl shadow-primary/20"
+                                className="w-full text-center px-8 py-5 bg-primary text-white text-xl font-semibold rounded-2xl flex items-center justify-center gap-3 shadow-2xl shadow-primary/20"
                                 onClick={() => setMobileMenuOpen(false)}
                             >
                                 Contact Us <ArrowRight size={20} />
                             </Link>
 
                             <div className="mt-8 text-center text-gray-400 text-sm">
-                                <p>© 2026 Navagatha Tech Pvt. Ltd.</p>
+                                <p>&copy; 2026 Navagatha Tech Pvt. Ltd.</p>
                                 <p>Andheri (W), Mumbai</p>
                             </div>
                         </motion.div>

@@ -12,14 +12,19 @@ const outfit = Outfit({
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.navagathatech.com"),
   title: {
-    default: "Navagatha Tech Pvt. Ltd. | Next-Generation IT Services",
+    default: "Navagatha Tech | Software Development & IT Delivery Partnerships",
     template: "%s | Navagatha Tech"
   },
-  description: "Navagatha Tech is a strategic partner for IT transformation, application development and modern innovation. We empower businesses through technology innovation and reliable delivery.",
+  description: "Navagatha Tech works with businesses and technology partners on custom software, application modernization and flexible engineering delivery.",
   keywords: [
     "Navagatha Tech",
     "IT Services India",
     "Application Development",
+    "Custom Software Development",
+    "IT Subcontracting",
+    "White-Label Software Development",
+    "Dedicated Development Teams",
+    "Offshore Development",
     "Digital Transformation",
     "IT Consulting",
     "Strategic IT Partner",
@@ -43,8 +48,8 @@ export const metadata: Metadata = {
     telephone: false,
   },
   openGraph: {
-    title: "Navagatha Tech Pvt. Ltd. | Next-Generation IT Services",
-    description: "Empowering businesses through technology innovation and reliable IT delivery.",
+    title: "Navagatha Tech | Software Development & IT Delivery Partnerships",
+    description: "Custom software, application modernization and engineering delivery support for businesses and technology partners.",
     url: "https://www.navagathatech.com",
     siteName: "Navagatha Tech",
     images: [
@@ -60,8 +65,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Navagatha Tech Pvt. Ltd. | Next-Generation IT Services",
-    description: "Next-generation IT services and digital transformation partnership.",
+    title: "Navagatha Tech | Software Development & IT Delivery Partnerships",
+    description: "Custom software, application modernization and engineering delivery support for businesses and technology partners.",
     images: ["/images/logo_navagatha.png"],
   },
   manifest: '/manifest.webmanifest',

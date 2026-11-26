@@ -57,7 +57,7 @@ export default async function CareersPage() {
                 <Header />
                 <section className="pt-40 text-center px-6">
                     <h1 className="text-3xl font-bold text-primary mb-4">Service Temporarily Unavailable</h1>
-                    <p className="text-foreground-muted">We're experiencing some technical difficulties. Please try again later.</p>
+                    <p className="text-foreground-muted">We&apos;re experiencing some technical difficulties. Please try again later.</p>
                 </section>
                 <Footer />
             </div>
@@ -68,8 +68,8 @@ export default async function CareersPage() {
         <div className="min-h-screen bg-background font-sans">
             <Header />
 
-            <section className="pt-40 pb-20 bg-primary text-white relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-white/5 to-transparent skew-x-12 translate-x-1/2" />
+            <section className="pt-40 pb-20 bg-background-alt text-primary relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-primary/5 to-transparent skew-x-12 translate-x-1/2" />
                 <div className="container mx-auto px-6 relative z-10">
                     {/* Breadcrumbs */}
                     <div className="mb-8">
@@ -77,21 +77,21 @@ export default async function CareersPage() {
                             items={[
                                 { name: "Careers", url: "https://www.navagathatech.com/careers" }
                             ]}
-                            className="text-white/80"
+                            className="text-primary/80"
                         />
                     </div>
 
                     <div className="text-center max-w-4xl mx-auto">
                         <ClientMotionWrapper {...fadeIn}>
-                            <span className="inline-block py-1 px-4 rounded-full bg-white/10 text-white border border-white/20 text-xs font-bold uppercase tracking-widest mb-6">
+                            <span className="inline-block py-1 px-4 rounded-full bg-white border border-gray-200 text-primary text-xs font-bold uppercase tracking-widest mb-6">
                                 Join Navagatha Tech
                             </span>
-                            <h1 className="text-4xl md:text-6xl font-extrabold mb-8 leading-tight">
+                            <h1 className="text-4xl md:text-6xl font-extrabold text-primary mb-8 leading-tight">
                                 Build the Future of <br />
-                                <span className="text-white">Enterprise Technology</span>
+                                <span className="text-primary">Enterprise Technology</span>
                             </h1>
-                            <p className="text-xl text-gray-300 mb-12 max-w-2xl mx-auto leading-relaxed">
-                                We're looking for passionate innovators, legacy experts and bold thinkers to help us transform the global IT landscape.
+                            <p className="text-xl text-foreground-muted mb-12 max-w-2xl mx-auto leading-relaxed">
+                                We&apos;re looking for passionate innovators, legacy experts and bold thinkers to help us deliver thoughtful technology work.
                             </p>
                         </ClientMotionWrapper>
                     </div>
@@ -214,9 +214,9 @@ export default async function CareersPage() {
                         <div className="w-20 h-20 bg-secondary/20 text-secondary rounded-full flex items-center justify-center mx-auto mb-8">
                             <Briefcase size={36} />
                         </div>
-                        <h2 className="text-3xl font-bold text-primary mb-6">Don't see a fit?</h2>
+                        <h2 className="text-3xl font-bold text-primary mb-6">Don&apos;t see a fit?</h2>
                         <p className="text-lg text-foreground-muted mb-10 leading-relaxed">
-                            We're always growing! Send your resume to <span className="text-primary font-bold">hr@navagathatech.com</span> and we'll keep you in mind for future opportunities.
+                            We&apos;re always growing! Send your resume to <span className="text-primary font-bold">hr@navagathatech.com</span> and we&apos;ll keep you in mind for future opportunities.
                         </p>
                         <Link
                             href="/careers/apply"

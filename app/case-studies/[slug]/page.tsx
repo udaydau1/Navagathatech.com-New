@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { getCaseStudyBySlug, getCaseStudies } from "@/lib/case-studies";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, ChevronLeft } from "lucide-react";
+import { ArrowRight, ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
 
 type Props = {
@@ -75,11 +75,11 @@ export default async function CaseStudyDetailPage({ params }: Props) {
                         {study.title}
                     </h1>
 
-                    <div className="p-8 bg-primary text-white rounded-[40px] mb-12 shadow-2xl relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-secondary/10 rounded-full blur-[80px]" />
+                    <div className="p-8 bg-background-alt text-primary rounded-[40px] mb-12 border border-gray-200 relative overflow-hidden">
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-secondary/15 rounded-full blur-[80px]" />
                         <div className="relative z-10">
-                            <h2 className="text-xl font-bold mb-4 text-secondary">The Challenge & Outcome</h2>
-                            <p className="text-lg leading-relaxed opacity-90">
+                            <h2 className="text-xl font-bold mb-4 text-secondary-ink">The Challenge & Outcome</h2>
+                            <p className="text-lg leading-relaxed text-foreground-muted">
                                 {study.summary}
                             </p>
                         </div>

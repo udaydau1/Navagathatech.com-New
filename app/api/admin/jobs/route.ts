@@ -12,7 +12,7 @@ export async function GET() {
     try {
         const jobs = await getJobs();
         return NextResponse.json(jobs);
-    } catch (error) {
+    } catch {
         return NextResponse.json({ message: "Failed to load jobs" }, { status: 500 });
     }
 }
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
             slug: body.title.toLowerCase().replace(/ /g, "-"),
         });
         return NextResponse.json(newJob);
-    } catch (error) {
+    } catch {
         return NextResponse.json({ message: "Failed to create job" }, { status: 500 });
     }
 }

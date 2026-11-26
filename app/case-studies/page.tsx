@@ -3,19 +3,20 @@ import { Footer } from "@/components/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { getCaseStudies } from "@/lib/case-studies";
 import Link from "next/link";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: "Case Studies",
-    description: "Explore our success stories and see how Navagatha Tech helps businesses transform their IT landscape through innovation and expertise.",
+    title: "Project Examples",
+    description: "Ask Navagatha Tech about experience that is relevant to your project and can be substantiated.",
     keywords: ["IT Case Studies", "Software Development Success Stories", "Legacy Modernization Examples", "Digital Transformation Case Studies"],
     alternates: {
         canonical: "/case-studies",
     },
+    robots: { index: false, follow: false },
     openGraph: {
-        title: "Case Studies | Navagatha Tech",
-        description: "Explore our success stories and see how Navagatha Tech helps businesses transform their IT landscape through innovation and expertise.",
+        title: "Project Examples | Navagatha Tech",
+        description: "Ask Navagatha Tech about experience that is relevant to your project and can be substantiated.",
         url: "https://www.navagathatech.com/case-studies",
     },
 };
@@ -43,11 +44,17 @@ export default async function CaseStudiesPage() {
                             <span className="text-secondary text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">Case Studies</span>
                         </h1>
                         <p className="text-xl text-foreground-muted leading-relaxed">
-                            Discover how we've helped global enterprises modernize their legacy systems, adopt cutting-edge AI and build future-ready application landscapes.
+                            We are preparing publishable project examples. Contact us to discuss relevant capabilities and delivery options for your requirements.
                         </p>
                     </div>
 
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {studies.length === 0 ? (
+                        <div className="max-w-2xl mx-auto text-center rounded-3xl bg-background-alt border border-gray-100 p-10 md:p-14">
+                            <h2 className="text-2xl md:text-3xl font-bold text-primary mb-4">Ask us about work relevant to your project</h2>
+                            <p className="text-foreground-muted leading-relaxed mb-7">We will share experience and team capabilities that are relevant to your scope and that we are able to substantiate.</p>
+                            <Link href="/contact?subject=Project%20capabilities%20enquiry" className="inline-flex items-center gap-2 rounded-full bg-primary text-white font-bold px-7 py-4">Discuss your requirements <ArrowRight size={18} /></Link>
+                        </div>
+                    ) : <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                         {studies.map((study) => (
                             <div
                                 key={study.id}
@@ -74,7 +81,7 @@ export default async function CaseStudiesPage() {
                                 </div>
                             </div>
                         ))}
-                    </div>
+                    </div>}
                 </div>
             </main>
 

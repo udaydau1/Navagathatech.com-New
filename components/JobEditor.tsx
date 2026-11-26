@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, use } from "react";
-import { motion } from "framer-motion";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ChevronLeft, Save, Plus, X, Loader2, Info } from "lucide-react";
@@ -78,7 +77,7 @@ export default function JobEditor({ params }: { params?: Promise<{ id: string }>
             } else {
                 alert("Failed to save job.");
             }
-        } catch (err) {
+        } catch {
             alert("An error occurred.");
         } finally {
             setSaving(false);

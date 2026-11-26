@@ -117,16 +117,16 @@ export default async function ServiceDetailPage({ params }: Props) {
                         </div>
                     </section>
 
-                    <section className="bg-primary text-white rounded-3xl p-8 md:p-10 mb-12">
-                        <h2 className="text-2xl md:text-3xl font-bold mb-4">Industries We Support</h2>
-                        <p className="opacity-80 mb-6">
+                    <section className="bg-background-alt text-primary border border-gray-200 rounded-3xl p-8 md:p-10 mb-12">
+                        <h2 className="text-2xl md:text-3xl font-bold text-primary mb-4">Industries We Support</h2>
+                        <p className="text-foreground-muted mb-6">
                             Our delivery model is tuned for high-compliance, high-scale business environments.
                         </p>
                         <div className="flex flex-wrap gap-2">
                             {service.industries.map((industry) => (
                                 <span
                                     key={industry}
-                                    className="text-xs font-bold uppercase tracking-widest px-3 py-2 rounded-full bg-white/10 border border-white/20"
+                                    className="text-xs font-bold uppercase tracking-widest px-3 py-2 rounded-full bg-white border border-gray-200 text-primary"
                                 >
                                     {industry}
                                 </span>

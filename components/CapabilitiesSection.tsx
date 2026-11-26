@@ -124,7 +124,7 @@ export function CapabilitiesSection() {
                             <ServiceCard
                                 icon={ShieldCheck}
                                 title="Quality Engineering"
-                                desc="Comprehensive testing strategies to ensure zero-defect delivery and high performance."
+                                desc="Quality engineering shaped around each project, with testing, performance checks and automation where appropriate."
                                 color="accent"
                                 points={["Automated Testing", "Performance Tuning", "Security Audits", "Continuous QA"]}
                             />
@@ -136,7 +136,7 @@ export function CapabilitiesSection() {
                             <ServiceCard
                                 icon={Server}
                                 title="Legacy Transformation"
-                                desc="Deep expertise in AS400, Mainframe, and legacy system modernization workflows."
+                                desc="Support for IBM i / AS400, mainframe and legacy modernization, scoped to the relevant experience and available team."
                                 color="primary"
                                 points={["AS400 Modernization", "Mainframe Transition", "Impact Analysis", "Risk Mitigation"]}
                                 link="/case-studies/as400-modernization-logistics"

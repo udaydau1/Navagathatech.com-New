@@ -1,20 +1,14 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 :root {
-  /* Brand Colors */
-  --primary: #0B1C3E;    /* Deep Blue from Logo Background */
-  --secondary: #D4AF37;  /* Gold/Yellow from Turtle */
-  --accent: #00B5D8;     /* Cyan/Teal from TECH text */
-  
-  /* Backgrounds */
+  --primary: #0B1C3E;
+  --secondary: #D4AF37;
+  --accent: #00B5D8;
   --background: #FFFFFF;
-  --background-alt: #F8FAFC; /* Slate 50 for sections */
-  
-  /* Text */
-  --foreground: #1A202C; /* Dark Slate for main text */
-  --foreground-muted: #4A5568; /* Gray for secondary text */
-  
-  /* UI Elements */
+  --background-alt: #F8FAFC;
+  --foreground: #1A202C;
+  --foreground-muted: #4A5568;
+  --secondary-ink: #735900;
   --border: #E2E8F0;
   --radius: 0.5rem;
 }
@@ -22,6 +16,7 @@
 @theme inline {
   --color-primary: var(--primary);
   --color-secondary: var(--secondary);
+  --color-secondary-ink: var(--secondary-ink);
   --color-accent: var(--accent);
   --color-background: var(--background);
   --color-background-alt: var(--background-alt);
@@ -36,4 +31,13 @@ body {
   color: var(--foreground);
   font-family: var(--font-outfit), sans-serif;
   overflow-x: hidden;
+}
+
+.bg-background { background-color: var(--background); }
+.bg-background-alt { background-color: var(--background-alt); }
+.bg-primary { background-color: #0B1C3E; }
+
+.bg-secondary.text-primary,
+.bg-secondary .text-primary {
+  color: #0B1C3E !important;
 }

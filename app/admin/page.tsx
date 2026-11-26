@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Plus, Edit2, Trash2, Briefcase, MapPin, Loader2, AlertCircle, Search } from "lucide-react";
@@ -27,7 +26,7 @@ export default function AdminDashboard() {
             } else {
                 setError("Failed to fetch jobs. Re-login as HR.");
             }
-        } catch (err) {
+        } catch {
             setError("Error connecting to server.");
         } finally {
             setLoading(false);
@@ -44,7 +43,7 @@ export default function AdminDashboard() {
             } else {
                 alert("Failed to delete job.");
             }
-        } catch (err) {
+        } catch {
             alert("Error deleting job.");
         }
     };
