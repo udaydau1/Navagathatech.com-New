@@ -43,7 +43,7 @@ export function getOrganizationSchema() {
         "url": baseUrl,
         "logo": `${baseUrl}/images/logo_navagatha.png`,
         "image": `${baseUrl}/images/logo_navagatha.png`,
-        "description": "Next-generation IT services company driven by technology innovation and reliable delivery. We specialize in application development, digital transformation, legacy modernization and enterprise solutions.",
+        "description": "Navagatha Tech provides custom software and enterprise modernization services, including IBM i / AS400 development, support and modernization.",
         "foundingDate": "2024",
         "slogan": "Empowering Businesses Through Technology Innovation",
         "contactPoint": {
@@ -67,20 +67,7 @@ export function getOrganizationSchema() {
             "latitude": "19.1334",
             "longitude": "72.8267"
         },
-        "sameAs": [
-            // Add social media URLs when available
-        ],
-        "areaServed": {
-            "@type": "GeoCircle",
-            "geoMidpoint": {
-                "@type": "GeoCoordinates",
-                "latitude": "19.1334",
-                "longitude": "72.8267"
-            },
-            "geoRadius": "Global"
-        },
-        "priceRange": "$$",
-        "openingHours": "Mo-Fr 09:00-18:00",
+        "areaServed": ["India", "Worldwide"],
         "hasOfferCatalog": {
             "@type": "OfferCatalog",
             "name": "IT Services",
@@ -151,7 +138,7 @@ export function getWebSiteSchema() {
         "@type": "WebSite",
         "name": "Navagatha Tech",
         "url": baseUrl,
-        "description": "Next-generation IT services and digital transformation solutions",
+        "description": "AS400 / IBM i development, support and modernization, custom software, and engineering delivery from Navagatha Tech.",
         "publisher": {
             "@type": "Organization",
             "name": "Navagatha Tech Pvt. Ltd.",
@@ -263,6 +250,19 @@ export function getBreadcrumbSchema(items: BreadcrumbItem[]) {
             "item": item.url
         }))
     };
+}
+
+/**
+ * Safely serialize JSON-LD for inline <script type="application/ld+json"> tags,
+ * escaping HTML-significant characters to prevent script breakout / XSS.
+ */
+export function serializeJsonLd(data: unknown): string {
+    return JSON.stringify(data)
+        .replace(/</g, "\\u003c")
+        .replace(/>/g, "\\u003e")
+        .replace(/&/g, "\\u0026")
+        .replace(/\u2028/g, "\\u2028")
+        .replace(/\u2029/g, "\\u2029");
 }
 
 /**

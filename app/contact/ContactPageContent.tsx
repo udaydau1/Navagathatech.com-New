@@ -8,7 +8,7 @@ import { Mail, Phone, MapPin, Send, CheckCircle2, ChevronRight, Briefcase, Hands
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { getContactPageSchema } from "@/lib/schema";
+import { getContactPageSchema, serializeJsonLd } from "@/lib/schema";
 
 type InquiryTypeId = "project" | "partnership" | "resourcing";
 
@@ -514,7 +514,7 @@ export function ContactPageContent() {
             {/* ContactPage Schema */}
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(contactSchema) }}
+                dangerouslySetInnerHTML={{ __html: serializeJsonLd(contactSchema) }}
             />
 
             <Header />

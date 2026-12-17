@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+!.env.example
+
+/.lighthouse-*.json
+/build_debug.txt
+/build_output.txt
+/lint_output.txt
+/test-results/
+/playwright-report/

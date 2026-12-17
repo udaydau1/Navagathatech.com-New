@@ -5,6 +5,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { getServices } from "@/lib/services";
+import { serializeJsonLd } from "@/lib/schema";
 
 export const metadata: Metadata = {
     title: "IT Services",
@@ -50,7 +51,7 @@ export default function ServicesPage() {
         <div className="min-h-screen bg-background font-sans">
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
+                dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemListSchema) }}
             />
 
             <Header />

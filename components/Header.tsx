@@ -17,7 +17,9 @@ const navigation = [
         subItems: [
             { name: "IT Subcontracting", href: "/it-subcontracting" },
             { name: "Technology Partnerships", href: "/technology-partnerships" },
-            { name: "Hire Dedicated Developers", href: "/hire-dedicated-developers" },
+            { name: "Legacy - AS400 / IBM i Expertise", href: "/as400-ibmi-expertise" },
+            { name: "Hire Consultants / Developers", href: "/hire-dedicated-developers" },
+            { name: "Careers", href: "/careers" },
         ]
     },
     { name: "Services", href: "/services" },

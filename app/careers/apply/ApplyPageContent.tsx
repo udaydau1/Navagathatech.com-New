@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Send, Upload, FileText, CheckCircle2, ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { TurnstileWidget } from "@/components/TurnstileWidget";
 
 function ApplicationForm() {
     const searchParams = useSearchParams();
@@ -23,12 +24,20 @@ function ApplicationForm() {
     const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
     const [errorMessage, setErrorMessage] = useState("");
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+    const [challengeKey, setChallengeKey] = useState(0);
+    const [consent, setConsent] = useState(false);
+    const [website, setWebsite] = useState(""); // honeypot: must stay empty
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
             const selectedFile = e.target.files[0];
             if (selectedFile.size > 5 * 1024 * 1024) { // 5MB limit
                 alert("File size should be less than 5MB");
+                return;
+            }
+            if (!/\.(pdf|docx)$/i.test(selectedFile.name)) {
+                alert("Please upload a PDF or DOCX file");
                 return;
             }
             setFile(selectedFile);
@@ -39,6 +48,17 @@ function ApplicationForm() {
         e.preventDefault();
         if (!file) {
             alert("Please upload your CV/Resume");
+            return;
+        }
+
+        if (!consent) {
+            setErrorMessage("Please accept the privacy notice to continue.");
+            setStatus("error");
+            return;
+        }
+        if (!turnstileToken) {
+            setErrorMessage("Please complete the security check.");
+            setStatus("error");
             return;
         }
 
@@ -54,23 +74,32 @@ function ApplicationForm() {
             data.append("message", formData.message);
             data.append("jobTitle", jobTitle);
             data.append("resume", file);
+            data.append("consent", consent ? "true" : "false");
+            data.append("website", website);
+            data.append("turnstileToken", turnstileToken);
 
             const response = await fetch("/api/apply", {
                 method: "POST",
                 body: data,
             });
 
-            const result = await response.json();
+            const result = await response.json().catch(() => ({} as { success?: boolean; message?: string }));
+            setTurnstileToken(null);
+            setChallengeKey((k) => k + 1);
 
+            if (response.status === 413) {
+                setErrorMessage("The file is too large. Please upload a PDF or DOCX under 4 MB.");
+                setStatus("error");
+                return;
+            }
             if (response.ok && result.success) {
                 setStatus("success");
             } else {
                 setErrorMessage(result.message || "Something went wrong. Please try again.");
                 setStatus("error");
             }
-        } catch (error) {
-            console.error("Application Error:", error);
-            setErrorMessage("Failed to submit. Please check your connection.");
+        } catch {
+                        setErrorMessage("Failed to submit. Please check your connection.");
             setStatus("error");
         }
     };
@@ -167,7 +196,7 @@ function ApplicationForm() {
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-xs font-bold text-primary uppercase tracking-widest pl-1">CV / Resume (PDF, DOC, or DOCX) *</label>
+                    <label className="text-xs font-bold text-primary uppercase tracking-widest pl-1">CV / Resume (PDF or DOCX) *</label>
                     <div
                         onClick={() => fileInputRef.current?.click()}
                         className={`cursor-pointer w-full p-8 border-2 border-dashed rounded-3xl flex flex-col items-center justify-center transition-all ${file ? 'border-primary bg-primary/5' : 'border-gray-200 bg-gray-50 hover:border-primary/50'}`}
@@ -176,7 +205,7 @@ function ApplicationForm() {
                             type="file"
                             ref={fileInputRef}
                             onChange={handleFileChange}
-                            accept=".pdf,.doc,.docx"
+                            accept=".pdf,.docx"
                             className="hidden"
                         />
                         {file ? (
@@ -191,7 +220,7 @@ function ApplicationForm() {
                             <>
                                 <Upload size={32} className="text-primary/40 mb-3" />
                                 <p className="font-bold text-primary/60">Upload CV</p>
-                                <p className="text-xs text-gray-400 mt-1">Accepts PDF, DOC, or DOCX (max 5 MB)</p>
+                                <p className="text-xs text-gray-400 mt-1">Accepts PDF or DOCX (max 5 MB)</p>
                             </>
                         )}
                     </div>
@@ -207,6 +236,20 @@ function ApplicationForm() {
                         placeholder="Tell us why you're a good fit..."
                     />
                 </div>
+
+                <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+                    <label htmlFor="apply-website">Leave this field empty</label>
+                    <input id="apply-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+                </div>
+
+                <div className="flex items-start gap-3">
+                    <input id="apply-consent" type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-4 w-4 rounded border-gray-300" />
+                    <label htmlFor="apply-consent" className="text-xs leading-relaxed text-gray-600">
+                        I agree that Navagatha Tech Pvt. Ltd. may process my details and CV to assess my application, as described in the <Link href="/privacy-policy#forms" className="font-semibold text-primary underline">Privacy Notice</Link>. My application is emailed to the HR team. *
+                    </label>
+                </div>
+
+                <TurnstileWidget action="apply" onToken={setTurnstileToken} resetKey={challengeKey} />
 
                 <button
                     type="submit"

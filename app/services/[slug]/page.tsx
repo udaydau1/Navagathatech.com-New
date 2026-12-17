@@ -6,7 +6,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { getServiceBySlug, getServices } from "@/lib/services";
-import { getServiceSchema, getFAQPageSchema } from "@/lib/schema";
+import { getServiceSchema, getFAQPageSchema, serializeJsonLd } from "@/lib/schema";
 
 type Props = {
     params: Promise<{ slug: string }>;
@@ -63,11 +63,11 @@ export default async function ServiceDetailPage({ params }: Props) {
         <div className="min-h-screen bg-background font-sans">
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
+                dangerouslySetInnerHTML={{ __html: serializeJsonLd(serviceSchema) }}
             />
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+                dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
             />
 
             <Header />

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google"; // Using Outfit for a modern tech look
 import "./globals.css";
-import { getOrganizationSchema, getWebSiteSchema } from "@/lib/schema";
+import { getOrganizationSchema, getWebSiteSchema, serializeJsonLd } from "@/lib/schema";
 
 const outfit = Outfit({
   variable: "--font-outfit",
@@ -12,10 +12,10 @@ const outfit = Outfit({
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.navagathatech.com"),
   title: {
-    default: "Navagatha Tech | Software Development & IT Delivery Partnerships",
+    default: "Navagatha Tech | AS400 / IBM i and Software Development",
     template: "%s | Navagatha Tech"
   },
-  description: "Navagatha Tech works with businesses and technology partners on custom software, application modernization and flexible engineering delivery.",
+  description: "Navagatha Tech provides AS400 / IBM i development, support and modernization, along with custom software and engineering delivery for businesses and technology partners.",
   keywords: [
     "Navagatha Tech",
     "IT Services India",
@@ -54,8 +54,8 @@ export const metadata: Metadata = {
     telephone: false,
   },
   openGraph: {
-    title: "Navagatha Tech | Software Development & IT Delivery Partnerships",
-    description: "Custom software, application modernization and engineering delivery support for businesses and technology partners.",
+    title: "Navagatha Tech | AS400 / IBM i and Software Development",
+    description: "AS400 / IBM i development, support and modernization, custom software, and engineering delivery from Navagatha Tech.",
     url: "https://www.navagathatech.com",
     siteName: "Navagatha Tech",
     images: [
@@ -71,8 +71,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Navagatha Tech | Software Development & IT Delivery Partnerships",
-    description: "Custom software, application modernization and engineering delivery support for businesses and technology partners.",
+    title: "Navagatha Tech | AS400 / IBM i and Software Development",
+    description: "AS400 / IBM i development, support and modernization, custom software, and engineering delivery from Navagatha Tech.",
     images: ["/images/logo_navagatha.png"],
   },
   manifest: '/manifest.webmanifest',
@@ -111,12 +111,12 @@ export default function RootLayout({
         {/* Organization & LocalBusiness Schema */}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(organizationSchema) }}
         />
         {/* WebSite Schema with Search Action */}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteSchema) }}
         />
         {children}
       </body>

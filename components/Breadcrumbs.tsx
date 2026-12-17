@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ChevronRight, Home } from "lucide-react";
+import { serializeJsonLd } from "@/lib/schema";
 
 export interface BreadcrumbItem {
     name: string;
@@ -37,7 +38,7 @@ export function Breadcrumbs({ items, className = "" }: BreadcrumbsProps) {
             {/* Schema markup */}
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+                dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
             />
 
             {/* Visual breadcrumbs */}

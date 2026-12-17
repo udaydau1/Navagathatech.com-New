@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { getJobs, addJob } from "@/lib/jobs";
+import { getJobs, addJob, validateNewJobPayload } from "@/lib/jobs";
 import { csrfResponse, sameOriginRequest } from "@/lib/request-security";
 
 export async function GET() {
@@ -26,12 +26,25 @@ export async function POST(req: Request) {
         return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 
+    let body: unknown;
     try {
-        const body = await req.json();
-        const newJob = await addJob({
-            ...body,
-            slug: body.title.toLowerCase().replace(/ /g, "-"),
-        });
+        body = await req.json();
+    } catch {
+        return NextResponse.json({ message: "Invalid JSON payload" }, { status: 400 });
+    }
+
+    let validatedJob;
+    try {
+        validatedJob = validateNewJobPayload(body);
+    } catch (error) {
+        return NextResponse.json(
+            { message: error instanceof Error ? error.message : "Invalid job payload" },
+            { status: 400 }
+        );
+    }
+
+    try {
+        const newJob = await addJob(validatedJob);
         return NextResponse.json(newJob);
     } catch {
         return NextResponse.json({ message: "Failed to create job" }, { status: 500 });

@@ -97,7 +97,8 @@ export async function verifyOTP(email: string, code: string): Promise<boolean> {
         await redis.del(otpKey);
         await redis.set(lockKey, "1", { ex: 900 });
     } else {
-        await redis.set(otpKey, JSON.stringify({ ...entry, attempts: attempt.attempts }), { ex: 600 });
+        const remainingSeconds = Math.max(1, Math.ceil((entry.expiresAt - Date.now()) / 1000));
+        await redis.set(otpKey, JSON.stringify({ ...entry, attempts: attempt.attempts }), { ex: remainingSeconds });
     }
     return false;
 }
@@ -123,6 +124,7 @@ export async function createSession(email: string) {
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
         path: "/",
+        maxAge: 8 * 60 * 60,
     });
 }
 

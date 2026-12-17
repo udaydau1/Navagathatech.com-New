@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getJobPostingSchema } from "@/lib/schema";
+import { getJobPostingSchema, serializeJsonLd } from "@/lib/schema";
 
 export const metadata: Metadata = {
     title: "Careers",
@@ -68,11 +68,11 @@ export default async function CareersPage() {
         <div className="min-h-screen bg-background font-sans">
             <Header />
 
-            <section className="pt-40 pb-20 bg-background-alt text-primary relative overflow-hidden">
+            <section className="pt-28 md:pt-32 pb-8 md:pb-10 bg-background-alt text-primary relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-primary/5 to-transparent skew-x-12 translate-x-1/2" />
                 <div className="container mx-auto px-6 relative z-10">
                     {/* Breadcrumbs */}
-                    <div className="mb-8">
+                    <div className="mb-5">
                         <Breadcrumbs
                             items={[
                                 { name: "Careers", url: "https://www.navagathatech.com/careers" }
@@ -83,14 +83,14 @@ export default async function CareersPage() {
 
                     <div className="text-center max-w-4xl mx-auto">
                         <ClientMotionWrapper {...fadeIn}>
-                            <span className="inline-block py-1 px-4 rounded-full bg-white border border-gray-200 text-primary text-xs font-bold uppercase tracking-widest mb-6">
+                            <span className="inline-block py-1 px-4 rounded-full bg-white border border-gray-200 text-primary text-xs font-bold uppercase tracking-widest mb-4">
                                 Join Navagatha Tech
                             </span>
-                            <h1 className="text-4xl md:text-6xl font-extrabold text-primary mb-8 leading-tight">
+                            <h1 className="text-4xl md:text-6xl font-extrabold text-primary mb-5 leading-tight">
                                 Build the Future of <br />
                                 <span className="text-primary">Enterprise Technology</span>
                             </h1>
-                            <p className="text-xl text-foreground-muted mb-12 max-w-2xl mx-auto leading-relaxed">
+                            <p className="text-lg md:text-xl text-foreground-muted mb-7 max-w-2xl mx-auto leading-relaxed">
                                 We&apos;re looking for passionate innovators, legacy experts and bold thinkers to help us deliver thoughtful technology work.
                             </p>
                         </ClientMotionWrapper>
@@ -99,23 +99,23 @@ export default async function CareersPage() {
             </section>
 
             {/* Values Section */}
-            <section className="py-24 bg-white">
+            <section className="pt-8 md:pt-10 pb-14 md:pb-16 bg-white">
                 <div className="container mx-auto px-6">
-                    <div className="text-center mb-16">
-                        <h2 className="text-3xl font-bold text-primary mb-4">Why Navagatha?</h2>
+                    <div className="text-center mb-9">
+                        <h2 className="text-3xl font-bold text-primary mb-4">Why Navagatha Tech?</h2>
                         <p className="text-foreground-muted max-w-2xl mx-auto">
                             We offer a unique environment where legacy reliability meets startup-speed innovation.
                         </p>
                     </div>
-                    <div className="grid md:grid-cols-4 gap-8">
+                    <div className="grid md:grid-cols-4 gap-5 md:gap-6">
                         {values.map((value, idx) => (
                             <ClientMotionWrapper
                                 key={idx}
                                 {...fadeIn}
                                 transition={{ delay: idx * 0.1 }}
-                                className="p-8 rounded-2xl bg-background border border-border hover:border-secondary transition-all group"
+                                className="p-6 rounded-2xl bg-background border border-border hover:border-secondary transition-all group"
                             >
-                                <div className="w-12 h-12 bg-primary/5 text-primary rounded-xl flex items-center justify-center mb-6 group-hover:bg-secondary group-hover:text-primary transition-colors">
+                                <div className="w-12 h-12 bg-primary/5 text-primary rounded-xl flex items-center justify-center mb-4 group-hover:bg-secondary group-hover:text-primary transition-colors">
                                     <value.icon size={24} />
                                 </div>
                                 <h3 className="font-bold text-lg mb-3">{value.title}</h3>
@@ -127,9 +127,9 @@ export default async function CareersPage() {
             </section>
 
             {/* Jobs Section */}
-            <section className="py-24 bg-background-alt">
+            <section className="py-14 md:py-16 bg-background-alt">
                 <div className="container mx-auto px-6">
-                    <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+                    <div className="flex flex-col md:flex-row md:items-end justify-between mb-9 md:mb-10 gap-4">
                         <div>
                             <h2 className="text-3xl font-bold text-primary mb-2">Open Opportunities</h2>
                             <p className="text-foreground-muted">Explore our current vacancies across technologies.</p>
@@ -139,7 +139,7 @@ export default async function CareersPage() {
                         </div>
                     </div>
 
-                    <div className="space-y-6">
+                    <div className="space-y-4">
                         {jobs.map((job) => {
                             // Generate JobPosting schema for each job
                             const jobSchema = getJobPostingSchema({
@@ -157,16 +157,16 @@ export default async function CareersPage() {
                                 <ClientMotionWrapper
                                     key={job.id}
                                     {...fadeIn}
-                                    className="bg-white p-8 rounded-2xl shadow-sm border border-border hover:shadow-xl hover:border-secondary/30 transition-all group"
+                                    className="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-border hover:shadow-xl hover:border-secondary/30 transition-all group"
                                 >
                                     {/* JobPosting Schema for this job */}
                                     <script
                                         type="application/ld+json"
-                                        dangerouslySetInnerHTML={{ __html: JSON.stringify(jobSchema) }}
+                                        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jobSchema) }}
                                     />
-                                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                                         <div className="flex-1">
-                                            <div className="flex flex-wrap gap-2 mb-4">
+                                            <div className="flex flex-wrap gap-2 mb-3">
                                                 <span className="text-[10px] font-bold uppercase tracking-widest text-[#D4AF37] px-2 py-1 bg-[#D4AF37]/5 rounded">
                                                     {job.department}
                                                 </span>
@@ -174,10 +174,10 @@ export default async function CareersPage() {
                                                     {job.type}
                                                 </span>
                                             </div>
-                                            <h3 className="text-2xl font-bold text-primary mb-3 group-hover:text-secondary transition-colors">
+                                            <h3 className="text-2xl font-bold text-primary mb-2 group-hover:text-secondary transition-colors">
                                                 {job.title}
                                             </h3>
-                                            <p className="text-foreground-muted text-sm leading-relaxed max-w-2xl mb-4">
+                                            <p className="text-foreground-muted text-sm leading-relaxed max-w-2xl mb-3">
                                                 {job.description}
                                             </p>
                                             <div className="flex items-center gap-4 text-xs font-medium text-foreground-muted">
@@ -194,7 +194,7 @@ export default async function CareersPage() {
                                         <div className="flex-shrink-0">
                                             <Link
                                                 href={`/careers/${job.slug}`}
-                                                className="inline-flex items-center gap-2 px-8 py-4 bg-primary text-white font-bold rounded-full group-hover:bg-secondary group-hover:text-primary transition-all"
+                                                className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-white font-bold rounded-full group-hover:bg-secondary group-hover:text-primary transition-all"
                                             >
                                                 View Details <ArrowRight size={18} />
                                             </Link>
@@ -208,19 +208,19 @@ export default async function CareersPage() {
             </section>
 
             {/* General Application */}
-            <section className="py-24 bg-white text-center">
+            <section className="py-14 md:py-16 bg-white text-center">
                 <div className="container mx-auto px-6 max-w-3xl">
                     <ClientMotionWrapper {...fadeIn}>
-                        <div className="w-20 h-20 bg-secondary/20 text-secondary rounded-full flex items-center justify-center mx-auto mb-8">
-                            <Briefcase size={36} />
+                        <div className="w-16 h-16 bg-secondary/20 text-secondary rounded-full flex items-center justify-center mx-auto mb-5">
+                            <Briefcase size={30} />
                         </div>
-                        <h2 className="text-3xl font-bold text-primary mb-6">Don&apos;t see a fit?</h2>
-                        <p className="text-lg text-foreground-muted mb-10 leading-relaxed">
+                        <h2 className="text-3xl font-bold text-primary mb-4">Don&apos;t see a fit?</h2>
+                        <p className="text-lg text-foreground-muted mb-7 leading-relaxed">
                             We&apos;re always growing! Send your resume to <span className="text-primary font-bold">hr@navagathatech.com</span> and we&apos;ll keep you in mind for future opportunities.
                         </p>
                         <Link
                             href="/careers/apply"
-                            className="px-10 py-5 bg-primary text-white font-bold rounded-full hover:bg-primary/90 transition-all shadow-xl shadow-primary/20"
+                            className="px-8 py-4 bg-primary text-white font-bold rounded-full hover:bg-primary/90 transition-all shadow-xl shadow-primary/20"
                         >
                             Apply for General Vacancy
                         </Link>

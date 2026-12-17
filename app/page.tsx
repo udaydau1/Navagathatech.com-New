@@ -4,13 +4,22 @@ import { ArrowRight, CheckCircle2, Code2, Handshake, Layers3 } from "lucide-reac
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { BusinessDivisions } from "@/components/BusinessDivisions";
-import { getFAQPageSchema, getServiceSchema } from "@/lib/schema";
+import { getFAQPageSchema, getServiceSchema, serializeJsonLd } from "@/lib/schema";
 import { HeroSlider } from "@/components/HeroSlider";
 
 export const metadata: Metadata = {
-  title: "Software Development & IT Delivery Partnerships",
-  description: "Navagatha Tech helps businesses and technology partners deliver software projects, modernize applications and extend engineering capacity.",
+  title: { absolute: "Navagatha Tech | AS400 / IBM i Expertise & Software Development" },
+  description: "Navagatha Tech provides AS400 / IBM i development, support and modernization, along with custom software and engineering delivery for businesses and technology partners.",
   alternates: { canonical: "/" },
+  openGraph: {
+    title: "Navagatha Tech | AS400 / IBM i Expertise & Software Development",
+    description: "AS400 / IBM i development, support and modernization, custom software, and engineering delivery from Navagatha Tech.",
+    url: "https://www.navagathatech.com/",
+  },
+  twitter: {
+    title: "Navagatha Tech | AS400 / IBM i Expertise & Software Development",
+    description: "AS400 / IBM i development, support and modernization, custom software, and engineering delivery from Navagatha Tech.",
+  },
 };
 
 const services = [
@@ -34,8 +43,8 @@ const engagementSteps = [
 export default function Home() {
   return (
     <div className="min-h-screen bg-background text-foreground font-sans selection:bg-secondary selection:text-primary">
-      {services.map((service) => <script key={service.name} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(getServiceSchema(service)) }} />)}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(getFAQPageSchema(faqs)) }} />
+      {services.map((service) => <script key={service.name} type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(getServiceSchema(service)) }} />)}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(getFAQPageSchema(faqs)) }} />
       <Header />
       <main>
         <HeroSlider />

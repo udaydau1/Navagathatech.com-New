@@ -21,6 +21,7 @@ export const metadata: Metadata = {
     alternates: {
         canonical: "/careers/apply",
     },
+    robots: { index: false, follow: true },
 };
 
 export default function ApplyPage() {

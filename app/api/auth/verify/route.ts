@@ -6,7 +6,9 @@ import { csrfResponse, sameOriginRequest } from "@/lib/request-security";
 export async function POST(req: Request) {
     try {
         if (!sameOriginRequest(req)) return csrfResponse();
-        const { email, code } = await req.json();
+        const body = await req.json().catch(() => null);
+        const email = body?.email;
+        const code = body?.code;
 
         if (typeof email !== "string" || typeof code !== "string") {
             return NextResponse.json({ message: "Email and code are required." }, { status: 400 });

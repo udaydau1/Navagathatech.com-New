@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
+import { loginCodeEmail } from "@/lib/email/templates";
+import { mailConfigured, sendLoginCode } from "@/lib/email/mail";
 import { generateOTP } from "@/lib/auth";
 import { checkAuthRateLimit } from "@/lib/rate-limit";
 import { csrfResponse, sameOriginRequest } from "@/lib/request-security";
@@ -33,8 +34,7 @@ export async function POST(req: Request) {
             return NextResponse.json(genericSuccess, { status: 429 });
         }
 
-        const apiKey = process.env.RESEND_API_KEY;
-        if (!apiKey) {
+        if (!mailConfigured()) {
             return NextResponse.json(
                 { success: false, message: "Verification service is unavailable." },
                 { status: 503 }
@@ -42,22 +42,9 @@ export async function POST(req: Request) {
         }
 
         const otp = await generateOTP(email);
-        const resend = new Resend(apiKey);
-        const { error } = await resend.emails.send({
-            from: "Navagatha Auth <no_reply@navagathatech.com>",
-            to: [email],
-            subject: "Your Login OTP - Navagatha Tech",
-            html: `
-                <div style="font-family:sans-serif;line-height:1.6;color:#333;max-width:600px;margin:0 auto;">
-                    <h2 style="color:#0F172A;">Login Verification</h2>
-                    <p>Your 6-digit verification code is:</p>
-                    <p style="font-size:36px;font-weight:bold;letter-spacing:8px;color:#0F172A;">${otp}</p>
-                    <p>This code expires in 10 minutes and can only be used once.</p>
-                </div>
-            `,
-        });
+        const sent = await sendLoginCode({ to: email, ...loginCodeEmail(otp) });
 
-        if (error) {
+        if (!sent) {
             return NextResponse.json(
                 { success: false, message: "Verification service is unavailable." },
                 { status: 503 }

@@ -8,6 +8,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { getContactPageSchema } from "@/lib/schema";
+import { TurnstileWidget } from "@/components/TurnstileWidget";
 
 type InquiryType = "project" | "partnership" | "resourcing";
 type FormData = { name: string; email: string; company: string; country: string; message: string; subject: string };
@@ -47,6 +48,10 @@ function ContactForm() {
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
     const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
     const [errorMessage, setErrorMessage] = useState("");
+    const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+    const [challengeKey, setChallengeKey] = useState(0);
+    const [consent, setConsent] = useState(false);
+    const [website, setWebsite] = useState(""); // honeypot: must stay empty
 
 
     const validate = (name: keyof FormData, value: string) => {
@@ -90,17 +95,30 @@ function ContactForm() {
             return;
         }
 
+        if (!consent) {
+            setStatus("error");
+            setErrorMessage("Please accept the privacy notice to continue.");
+            return;
+        }
+        if (!turnstileToken) {
+            setStatus("error");
+            setErrorMessage("Please complete the security check.");
+            return;
+        }
         setStatus("submitting");
         setErrorMessage("");
         try {
             const response = await fetch("/api/contact", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ ...form, inquiryType: audience }),
+                body: JSON.stringify({ ...form, inquiryType: audience, consent, website, turnstileToken }),
             });
-            const result = await response.json();
+            const result = await response.json().catch(() => ({}));
+            setTurnstileToken(null);
+            setChallengeKey((k) => k + 1);
             if (response.ok && result.success) {
                 setStatus("success");
+                setConsent(false);
                 setForm({ name: "", email: "", company: "", country: "", message: "", subject: form.subject });
                 setFieldErrors({});
             } else {
@@ -209,11 +227,26 @@ function ContactForm() {
                                         {fieldErrors.message ? <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-red-600"><AlertCircle size={13} />{fieldErrors.message}</p> : <p className="mt-2 text-right text-xs text-gray-600">Minimum 10 words • Maximum 10,000 characters</p>}
                                     </div>
 
+                                    {/* Honeypot: hidden from people and assistive tech; bots tend to fill it. */}
+                                    <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+                                        <label htmlFor="contact-website">Leave this field empty</label>
+                                        <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+                                    </div>
+
+                                    <div className="mt-5 flex items-start gap-3">
+                                        <input id="contact-consent" type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-4 w-4 rounded border-gray-300" />
+                                        <label htmlFor="contact-consent" className="text-xs leading-relaxed text-gray-700">I agree that Navagatha Tech Pvt. Ltd. may process the details I submit to respond to my enquiry, as described in the <Link href="/privacy-policy#forms" className="font-semibold text-primary underline">Privacy Notice</Link>. <span className="text-red-500">*</span></label>
+                                    </div>
+
+                                    <div className="mt-5">
+                                        <TurnstileWidget action="contact" onToken={setTurnstileToken} resetKey={challengeKey} />
+                                    </div>
+
                                     <div className="mt-6 flex flex-col gap-4 border-t border-gray-100 pt-6 sm:flex-row sm:items-center">
                                         <button type="submit" disabled={status === "submitting"} className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-7 text-sm font-bold text-primary transition hover:border-secondary disabled:cursor-not-allowed disabled:opacity-60">
                                             {status === "submitting" ? <><Loader2 size={18} className="animate-spin" />Sending…</> : <>Submit enquiry <Send size={17} /></>}
                                         </button>
-                                        <p className="max-w-md text-xs leading-relaxed text-gray-600">By submitting, you agree that Navagatha Tech may use these details to respond to your enquiry. View our <Link href="/privacy-policy" className="font-semibold text-primary underline">Privacy Notice</Link>.</p>
+                                        <p className="max-w-md text-xs leading-relaxed text-gray-600">Your enquiry is emailed to our team and handled through our email provider. We reply from the address you give us.</p>
                                     </div>
                                 </form>
                             )}

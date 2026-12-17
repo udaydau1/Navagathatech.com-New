@@ -1,162 +1,98 @@
-import { NextResponse } from "next/server";
-import { Resend } from "resend";
-import { randomUUID } from "node:crypto";
-import { detectResumeType } from "@/lib/resume";
-import { checkAuthRateLimit } from "@/lib/rate-limit";
-import { csrfResponse, sameOriginRequest } from "@/lib/request-security";
+import { clientIp, GENERIC_ERROR, originAllowed, preflight, rateLimit, readBodyLimited, REJECTED, reply } from "@/lib/email/guard";
+import { InputError, readEmail, readName, readPhone, readString, requireConsent, subjectSafe } from "@/lib/email/validate";
+import { verifyTurnstile } from "@/lib/email/turnstile";
+import { mailConfigured, sendAcknowledgement, sendToTeam } from "@/lib/email/mail";
+import { acknowledgementEmail, applicationEmail } from "@/lib/email/templates";
+import { CV_MIME, CvError, inspectCv, safeCvFilename } from "@/lib/email/cv";
+import { MAX_CV_BYTES, type FormType } from "@/lib/email/config";
 
-// Force dynamic rendering
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
 
-class InputError extends Error {}
+/** Job applications always go to the HR mailbox. Decided here, never by the request. */
+const FORM_TYPE: FormType = "career";
+const MAX_BODY = MAX_CV_BYTES + 256 * 1024; // CV + text fields + multipart overhead
 
-const htmlEntities: Record<string, string> = {
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#39;",
-};
-
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => htmlEntities[character]);
-}
-
-function formText(value: FormDataEntryValue | null, label: string, maxLength: number, required = false): string {
-  if (typeof value !== "string") throw new InputError(`${label} is required.`);
-  const text = value.trim();
-  if (required && !text) throw new InputError(`${label} is required.`);
-  if (text.length > maxLength) throw new InputError(`${label} is too long.`);
-  return text;
+export function OPTIONS() {
+  return preflight();
 }
 
 export async function POST(req: Request) {
   try {
-    if (!sameOriginRequest(req)) return csrfResponse();
-    // Initialize Resend at runtime
-    const apiKey = process.env.RESEND_API_KEY;
-    if (!apiKey) {
-      return NextResponse.json({ success: false, message: "Email service not configured" }, { status: 500 });
-    }
-    const resend = new Resend(apiKey);
+    if (!originAllowed(req)) return reply(403, REJECTED);
+    const contentType = req.headers.get("content-type") || "";
+    if (!contentType.toLowerCase().startsWith("multipart/form-data")) return reply(415, REJECTED);
 
-    const formData = await req.formData();
+    const ip = clientIp(req);
+    const ipGate = await rateLimit("apply", ip);
+    if (ipGate === "unavailable") return reply(503, GENERIC_ERROR);
+    if (ipGate === "limited") return reply(429, "Too many requests. Please try again later.");
 
-    const name = formText(formData.get("name"), "Name", 150, true);
-    const email = formText(formData.get("email"), "Email", 254, true);
-    const phone = formText(formData.get("phone"), "Phone", 50, true);
-    const experience = formText(formData.get("experience"), "Experience", 100, true);
-    const message = formText(formData.get("message"), "Message", 10000);
-    const jobTitle = formText(formData.get("jobTitle"), "Job title", 160, true).replace(/[\r\n]+/g, " ");
-    const resumeValue = formData.get("resume");
-    const resume = resumeValue instanceof File ? resumeValue : null;
+    const raw = await readBodyLimited(req, MAX_BODY);
+    if (!raw) return reply(413, "The file is too large. Please upload a PDF or DOCX of 5 MB or less.");
 
-    if (!resume) {
-      return NextResponse.json({ success: false, message: "Resume is required" }, { status: 400 });
+    let form: FormData;
+    try {
+      form = await new Request("http://internal/", { method: "POST", headers: { "content-type": contentType }, body: new Uint8Array(raw) }).formData();
+    } catch {
+      return reply(400, "The request is invalid.");
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return NextResponse.json({ success: false, message: "Enter a valid email address." }, { status: 400 });
-    }
-    const publicLimit = await checkAuthRateLimit("apply", email, req);
-    if (publicLimit.missingConfiguration) {
-      return NextResponse.json({ success: false, message: "Service unavailable." }, { status: 503 });
-    }
-    if (!publicLimit.allowed) {
-      return NextResponse.json({ success: false, message: "Please try again later." }, { status: 429 });
-    }
-    if (resume.size > 5 * 1024 * 1024) {
-      return NextResponse.json({ success: false, message: "Upload a PDF, DOC or DOCX resume no larger than 5 MB." }, { status: 400 });
-    }
-    const arrayBuffer = await resume.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-    const resumeType = detectResumeType(buffer);
-    if (!resumeType) {
-      return NextResponse.json({ success: false, message: "Upload a PDF, DOC or DOCX resume no larger than 5 MB." }, { status: 400 });
-    }
-    const generatedResumeName = `resume-${randomUUID()}.${resumeType}`;
 
-    const safeName = escapeHtml(name);
-    const safeEmail = escapeHtml(email);
-    const safePhone = escapeHtml(phone);
-    const safeExperience = escapeHtml(experience);
-    const safeMessage = escapeHtml(message || "No message provided.").replace(/\r?\n/g, "<br />");
-    const safeJobTitle = escapeHtml(jobTitle);
-    const subjectName = name.replace(/[\r\n]+/g, " ");
+    // Honeypot
+    const trap = form.get("website");
+    if (typeof trap === "string" && trap.trim() !== "") return reply(200, "Thank you. Your application has been sent.");
 
-    // Send email to HR
-    const { error: hrError } = await resend.emails.send({
-      from: "Navagatha Careers <contact@navagathatech.com>",
-      to: ["hr@navagathatech.com"],
-      subject: `New Job Application: ${jobTitle} - ${subjectName}`,
-      replyTo: email,
-      html: `
-        <div style="font-family: sans-serif; line-height: 1.6; color: #333;">
-          <h2 style="color: #0F172A;">New Candidate Application</h2>
-          <hr />
-          <p><strong>Job Title:</strong> ${safeJobTitle}</p>
-          <p><strong>Candidate Name:</strong> ${safeName}</p>
-          <p><strong>Email ID:</strong> ${safeEmail}</p>
-          <p><strong>Phone Number:</strong> ${safePhone}</p>
-          <p><strong>Experience:</strong> ${safeExperience}</p>
-          <p><strong>Cover Letter / Message:</strong></p>
-          <p style="background: #F8FAFC; padding: 15px; border-radius: 8px; border: 1px solid #E2E8F0;">
-            ${safeMessage}
-          </p>
-          <hr />
-          <p style="font-size: 12px; color: #64748B;">This application was submitted via navagathatech.com/careers</p>
-        </div>
-      `,
-      attachments: [
-        {
-          filename: generatedResumeName,
-          content: buffer,
-        },
-      ],
+    const ts = await verifyTurnstile(form.get("turnstileToken"), "apply", ip);
+    if (ts === "unavailable") return reply(503, GENERIC_ERROR);
+    if (ts !== "ok") return reply(400, "Verification failed. Please refresh and try again.");
+
+    if (!mailConfigured()) {
+      return reply(503, process.env.NODE_ENV === "production"
+        ? GENERIC_ERROR
+        : "Email delivery is not configured locally. Add RESEND_API_KEY to .env.local.");
+    }
+
+    requireConsent(form.get("consent"));
+    const name = readName(form.get("name"));
+    const email = readEmail(form.get("email"));
+    const phone = readPhone(form.get("phone"));
+    const experience = readString(form.get("experience"), "Experience", { max: 100, required: true });
+    const message = readString(form.get("message"), "Message", { max: 5000, multiline: true });
+    const jobTitle = readString(form.get("jobTitle"), "Job title", { max: 160, required: true });
+
+    const file = form.get("resume");
+    if (!(file instanceof File)) throw new InputError("Please attach your CV.");
+    if (file.size > MAX_CV_BYTES) return reply(400, "The file is too large. Please upload a PDF or DOCX of 5 MB or less.");
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let kind;
+    try {
+      kind = inspectCv(bytes);
+    } catch (e) {
+      if (e instanceof CvError) return reply(400, "Please upload a valid PDF or DOCX file of 5 MB or less.");
+      throw e;
+    }
+
+    const perEmail = await rateLimit("apply", ip, email);
+    if (perEmail === "unavailable") return reply(503, GENERIC_ERROR);
+    if (perEmail === "limited") return reply(429, "Too many requests. Please try again later.");
+
+    // Held in memory only and passed to the mail API; never written to disk or a public path.
+    const filename = safeCvFilename(file.name, kind);
+    const mail = applicationEmail({ jobTitle, name, email, phone, experience, message, attachment: filename, consentAt: new Date().toISOString() });
+    const sent = await sendToTeam({
+      formType: FORM_TYPE,
+      replyTo: { address: email, name },
+      subject: `[Job application] ${subjectSafe(jobTitle, 80)} - ${subjectSafe(name, 60)}`,
+      ...mail,
+      attachments: [{ name: filename, mimeType: CV_MIME[kind], content: Buffer.from(bytes) }],
     });
+    if (!sent) return reply(502, GENERIC_ERROR);
 
-    if (hrError) {
-      console.error("HR Email Error:", hrError);
-      return NextResponse.json({ success: false, message: "Failed to notify HR" }, { status: 500 });
-    }
-
-    // Send confirmation email to Applicant
-    const { error: applicantError } = await resend.emails.send({
-      from: "Navagatha Tech <no_reply@navagathatech.com>",
-      to: [email],
-      subject: `Application Received: ${jobTitle} at Navagatha Tech`,
-      html: `
-        <div style="font-family: sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto;">
-          <h2 style="color: #0F172A;">Hello ${safeName},</h2>
-          <p>Thank you for your interest in the <strong>${safeJobTitle}</strong> position at Navagatha Tech Pvt. Ltd.</p>
-          <p>We've successfully received your application and your CV. Our recruitment team is currently reviewing your profile to see if there's a good match.</p>
-          <div style="background: #F8FAFC; padding: 20px; border-radius: 12px; border: 1px solid #E2E8F0; margin: 25px 0;">
-            <p style="margin: 0; font-size: 14px; color: #64748B;">Applied for:</p>
-            <p style="margin: 5px 0 0; font-weight: bold; font-size: 18px; color: #0F172A;">${safeJobTitle}</p>
-          </div>
-          <p>If your experience aligns with our requirements, we will reach out to you for the next steps in our hiring process.</p>
-          <p>We appreciate the time you took to apply and wish you the best of luck!</p>
-          <br />
-          <p>Best Regards,</p>
-          <p><strong>Team Navagatha</strong><br />Navagatha Tech Pvt. Ltd.</p>
-          <hr style="border: none; border-top: 1px solid #EEE; margin: 30px 0;" />
-          <p style="font-size: 11px; color: #999; text-align: center;">
-            This is an auto-generated email. Please do not reply.<br />
-            Andheri (W), Mumbai, India | <a href="https://www.navagathatech.com">navagathatech.com</a>
-          </p>
-        </div>
-      `,
-    });
-
-    if (applicantError) {
-      console.error("Applicant Email Error:", applicantError);
-    }
-
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    if (error instanceof InputError) {
-      return NextResponse.json({ success: false, message: error.message }, { status: 400 });
-    }
-    console.error("API Error:", error);
-    return NextResponse.json({ success: false, message: "Internal server error" }, { status: 500 });
+    await sendAcknowledgement({ formType: FORM_TYPE, to: email, ...acknowledgementEmail("career", name) });
+    return reply(200, "Thank you. Your application has been sent.");
+  } catch (e) {
+    if (e instanceof InputError) return reply(400, e.message);
+    console.error("[apply] unexpected error");
+    return reply(500, GENERIC_ERROR);
   }
 }

@@ -144,6 +144,7 @@ export default function AdminDashboard() {
                                             <Link
                                                 href={`/careers/${job.slug}`}
                                                 target="_blank"
+                                                rel="noopener noreferrer"
                                                 className="ml-4 px-4 py-2 text-xs font-bold text-primary border border-primary/10 rounded-lg hover:border-primary transition-all"
                                             >
                                                 Preview Page

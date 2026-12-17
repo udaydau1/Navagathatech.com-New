@@ -8,9 +8,9 @@ import { getSolutionPage } from "@/lib/solutions";
 export function getSolutionMetadata(slug: string): Metadata {
   const page = getSolutionPage(slug);
   if (!page) return {};
-  const priorityPages = ["software-development", "it-subcontracting", "hire-dedicated-developers"];
+  const priorityPages = ["software-development", "it-subcontracting", "hire-dedicated-developers", "as400-ibmi-expertise"];
   return {
-    title: page.title,
+    title: slug === "as400-ibmi-expertise" ? "AS400 / IBM i Development & Modernization" : page.title,
     description: page.description,
     alternates: { canonical: `/${page.slug}` },
     openGraph: { title: `${page.title} | Navagatha Tech`, description: page.description, url: `https://www.navagathatech.com/${page.slug}` },

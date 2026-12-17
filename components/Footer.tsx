@@ -25,7 +25,7 @@ export function Footer() {
                         <ul className="space-y-3 text-sm text-gray-600">
                             <li><Link href="/#about" className="hover:text-primary transition-colors">About Us</Link></li>
                             <li><Link href="/services" className="hover:text-primary transition-colors">Services</Link></li>
-                            <li><Link href="/expertise" className="hover:text-primary transition-colors">Technology Areas</Link></li>
+                            <li><Link href="/as400-ibmi-expertise" className="hover:text-primary transition-colors">Legacy - AS400 / IBM i Expertise</Link></li>
                             <li><Link href="/software-development" className="hover:text-primary transition-colors">Software Development</Link></li>
                             <li><Link href="/careers" className="hover:text-primary transition-colors">Careers</Link></li>
                             <li><Link href="/login" className="hover:text-primary transition-colors">Employee Login</Link></li>
@@ -38,7 +38,7 @@ export function Footer() {
                             <li><Link href="/software-development" className="hover:text-primary transition-colors">Software Development</Link></li>
                             <li><Link href="/it-subcontracting" className="hover:text-primary transition-colors">IT Subcontracting</Link></li>
                             <li><Link href="/technology-partnerships" className="hover:text-primary transition-colors">Technology Partnerships</Link></li>
-                            <li><Link href="/hire-dedicated-developers" className="hover:text-primary transition-colors">Dedicated Developers</Link></li>
+                            <li><Link href="/hire-dedicated-developers" className="hover:text-primary transition-colors">Hire Consultants / Developers</Link></li>
                             <li><Link href="/services" className="hover:text-primary transition-colors">All Services</Link></li>
                         </ul>
                     </div>
