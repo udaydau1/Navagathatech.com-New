@@ -1,8 +1,5 @@
 import { NextResponse } from "next/server";
-import { Ratelimit } from "@upstash/ratelimit";
-import { Redis } from "@upstash/redis";
 import { createHash } from "node:crypto";
-import { checkAuthRateLimit } from "@/lib/rate-limit";
 
 const PROD_ORIGINS = ["https://www.navagathatech.com", "https://navagathatech.com"];
 
@@ -72,10 +69,9 @@ export function __setLimiterForTests(fn: Limiter | null) {
   override = fn;
 }
 
-let ipLimiter: Ratelimit | null | undefined;
 const localWindows = new Map<string, { count: number; resetAt: number }>();
 
-/** Development-only fallback. Production still fails closed without Upstash. */
+/** Bounded per-instance fallback for public forms; Turnstile remains required in production. */
 function localRateLimit(key: string, limit: number, windowMs: number): "ok" | "limited" {
   const now = Date.now();
   const current = localWindows.get(key);
@@ -89,52 +85,28 @@ function localRateLimit(key: string, limit: number, windowMs: number): "ok" | "l
     for (const [entryKey, entry] of localWindows) {
       if (entry.resetAt <= now) localWindows.delete(entryKey);
     }
-    if (localWindows.size >= 2000) return "limited";
+    if (localWindows.size >= 2000) {
+      const oldestKey = localWindows.keys().next().value;
+      if (oldestKey !== undefined) localWindows.delete(oldestKey);
+    }
   }
   localWindows.set(key, { count: 1, resetAt: now + windowMs });
   return "ok";
 }
 
-function getIpLimiter(): Ratelimit | null {
-  if (ipLimiter !== undefined) return ipLimiter;
-  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-  ipLimiter = url && token ? new Ratelimit({ redis: new Redis({ url, token }), prefix: "navagatha:mailip", limiter: Ratelimit.slidingWindow(10, "1 h") }) : null;
-  return ipLimiter;
-}
-
 /**
- * Layer 1: per-IP across both forms (cheap, runs BEFORE Turnstile/parse work).
- * Layer 2 (pass `email`): the existing per-email + per-IP 15-minute window.
+ * Per-instance limits keep public email forms independent of Redis configuration.
+ * Turnstile verification is still required before form processing and delivery.
  */
 export const rateLimit: Limiter = async (kind, ip, email) => {
   if (override) return override(kind, ip, email);
   if (!email) {
-    const l = getIpLimiter();
-    if (!l) {
-      if (process.env.NODE_ENV === "production") return "unavailable";
-      const limit = localRateLimit(`ip:${kind}:${ip}`, 10, 60 * 60 * 1000);
-      return limit;
-    }
-    try {
-      return (await l.limit(`ip:${ip}`)).success ? "ok" : "limited";
-    } catch {
-      return "unavailable";
-    }
+    return localRateLimit(`ip:${kind}:${ip}`, 10, 60 * 60 * 1000);
   }
-  try {
-    const r = await checkAuthRateLimit(kind, email, new Request("http://internal/", { headers: { "x-forwarded-for": ip } }));
-    if (r.missingConfiguration) {
-      if (process.env.NODE_ENV === "production") return "unavailable";
-      const safeEmailKey = createHash("sha256").update(email.trim().toLowerCase()).digest("hex").slice(0, 24);
-      const windowMs = 15 * 60 * 1000;
-      const limit = kind === "contact" ? 5 : 3;
-      const emailLimit = localRateLimit(`email:${kind}:${safeEmailKey}`, limit, windowMs);
-      const emailIpLimit = localRateLimit(`email-ip:${kind}:${safeEmailKey}:${ip}`, limit, windowMs);
-      return emailLimit === "limited" || emailIpLimit === "limited" ? "limited" : "ok";
-    }
-    return r.allowed ? "ok" : "limited";
-  } catch {
-    return "unavailable";
-  }
+  const safeEmailKey = createHash("sha256").update(email.trim().toLowerCase()).digest("hex").slice(0, 24);
+  const limit = kind === "contact" ? 5 : 3;
+  const windowMs = 15 * 60 * 1000;
+  const emailLimit = localRateLimit(`email:${kind}:${safeEmailKey}`, limit, windowMs);
+  const emailIpLimit = localRateLimit(`email-ip:${kind}:${safeEmailKey}:${ip}`, limit, windowMs);
+  return emailLimit === "limited" || emailIpLimit === "limited" ? "limited" : "ok";
 };
