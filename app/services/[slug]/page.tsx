@@ -46,6 +46,7 @@ export async function generateStaticParams() {
 export default async function ServiceDetailPage({ params }: Props) {
     const { slug } = await params;
     const service = getServiceBySlug(slug);
+    const compactLayout = ["implementation", "enhancement", "support"].includes(slug);
 
     if (!service) {
         notFound();
@@ -57,7 +58,7 @@ export default async function ServiceDetailPage({ params }: Props) {
         category: "IT Services",
     });
 
-    const faqSchema = getFAQPageSchema(service.faqs);
+    const faqSchema = compactLayout ? null : getFAQPageSchema(service.faqs);
 
     return (
         <div className="min-h-screen bg-background font-sans">
@@ -65,16 +66,18 @@ export default async function ServiceDetailPage({ params }: Props) {
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: serializeJsonLd(serviceSchema) }}
             />
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
-            />
+            {faqSchema && (
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
+                />
+            )}
 
             <Header />
 
-            <main className="pt-28 pb-10 md:pt-32">
+            <main className={compactLayout ? "pt-24 pb-8 md:pt-24" : "pt-28 pb-10 md:pt-32"}>
                 <div className="container mx-auto px-6 max-w-5xl">
-                    <div className="mb-6">
+                    <div className={compactLayout ? "mb-4" : "mb-6"}>
                         <Breadcrumbs
                             items={[
                                 { name: "Services", url: "https://www.navagathatech.com/services" },
@@ -83,7 +86,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                         />
                     </div>
 
-                    <section className="mb-8">
+                    <section className={compactLayout ? "mb-5" : "mb-8"}>
                         <span className="inline-block py-1 px-4 rounded-full bg-white text-primary border border-gray-200 text-xs font-bold uppercase tracking-widest mb-4">
                             {service.shortTitle}
                         </span>
@@ -91,7 +94,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                         <p className="text-base md:text-lg text-foreground-muted leading-relaxed">{service.summary}</p>
                     </section>
 
-                    <section className="grid md:grid-cols-2 gap-5 md:gap-6 mb-8">
+                    <section className={compactLayout ? "grid md:grid-cols-2 gap-4 md:gap-5 mb-5" : "grid md:grid-cols-2 gap-5 md:gap-6 mb-8"}>
                         <div className="bg-white rounded-2xl border border-gray-100 p-5 md:p-6">
                             <h2 className="text-xl md:text-2xl font-bold text-primary mb-4">Business Outcomes</h2>
                             <ul className="space-y-3">
@@ -117,7 +120,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                         </div>
                     </section>
 
-                    <section className="bg-background-alt text-primary border border-gray-200 rounded-2xl p-5 md:p-6 mb-8">
+                    <section className={compactLayout ? "bg-background-alt text-primary border border-gray-200 rounded-2xl p-5 md:p-6 mb-5" : "bg-background-alt text-primary border border-gray-200 rounded-2xl p-5 md:p-6 mb-8"}>
                         <h2 className="text-xl md:text-2xl font-bold text-primary mb-3">Industries We Support</h2>
                         <p className="text-foreground-muted mb-4">
                             Our delivery model is tuned for high-compliance, high-scale business environments.
@@ -134,7 +137,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                         </div>
                     </section>
 
-                    <section className="bg-white rounded-2xl border border-gray-100 p-5 md:p-6 mb-8">
+                    {!compactLayout && <section className="bg-white rounded-2xl border border-gray-100 p-5 md:p-6 mb-8">
                         <h2 className="text-xl md:text-2xl font-bold text-primary mb-4">Frequently Asked Questions</h2>
                         <div className="space-y-4">
                             {service.faqs.map((faq) => (
@@ -144,7 +147,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                                 </article>
                             ))}
                         </div>
-                    </section>
+                    </section>}
 
                     <section className="flex flex-wrap gap-3">
                         <Link

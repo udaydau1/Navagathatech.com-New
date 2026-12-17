@@ -5,6 +5,7 @@ export type SolutionPage = {
   description: string;
   intro: string;
   offerings: string[];
+  categories?: { id: string; title: string; description: string; overview: string; technologies: string[]; support: string[] }[];
   benefits: string[];
   cta: string;
 };
@@ -14,9 +15,67 @@ export const solutionPages: SolutionPage[] = [
     slug: "software-development",
     title: "Software Development Services",
     eyebrow: "Build, improve and scale",
-    description: "Custom software engineering for businesses that need dependable delivery, modern applications and room to grow.",
+    description: "Software development across SAP, legacy systems, frontend, backend, databases, QA/testing, procurement technology and cloud services, with ongoing support options.",
     intro: "From a focused product build to enterprise application development, Navagatha Tech works with your team to shape requirements into secure, maintainable software. Our capabilities span modern application engineering and established enterprise platforms.",
     offerings: ["Custom software and product development", "Web and mobile applications", "Enterprise application development", "Java and .NET engineering", "SAP solutions and integration", "IBM i / AS400 modernization", "Cloud, API, AI and data solutions"],
+    categories: [
+      {
+        id: "sap",
+        title: "SAP",
+        description: "SAP implementation, enhancement and integration support for organizations running SAP ERP. We help teams plan changes carefully, connect SAP with surrounding systems and support stable operations after release.",
+        overview: "Work can cover SAP S/4HANA and ECC landscapes, ABAP development, Fiori experiences and integration requirements. We collaborate with business and technical stakeholders on discovery, migration readiness, implementation tasks, testing, cutover planning and post-go-live improvements, with scope shaped around your existing environment.",
+        technologies: ["SAP S/4HANA", "SAP ECC", "ABAP", "SAP Fiori", "Enterprise integration"],
+        support: ["Implementation and transformation support", "S/4HANA migration planning and validation", "Post-go-live enhancements, integration and maintenance"],
+      },
+      {
+        id: "legacy",
+        title: "Legacy",
+        description: "Application development and production support for IBM i / AS400 and other established enterprise platforms. Modernization is planned around your workloads, dependencies and continuity requirements.",
+        overview: "Our work may include RPG and COBOL enhancements, DB2 data access, batch processing, interfaces and operational issue resolution. For modernization, we can assess integration points and options such as APIs or phased migration, then help deliver changes incrementally so critical business processes remain understood throughout.",
+        technologies: ["IBM i / AS400", "RPG", "COBOL", "DB2", "Mainframe"],
+        support: ["Production application support and maintenance", "RPG and COBOL development and enhancements", "Modernization, migration and integration"],
+      },
+      {
+        id: "frontend",
+        title: "Front end",
+        description: "Responsive user interfaces for web applications and mobile experiences, designed to work across screen sizes and common browsers. We focus on clear interaction, accessibility and maintainable frontend code.",
+        overview: "Using React, Next.js, TypeScript and modern web standards, we can build new screens, improve existing journeys, connect interfaces to backend APIs and address layout or usability issues. Support can include accessibility reviews, performance improvements, browser compatibility fixes and ongoing UI maintenance.",
+        technologies: ["React", "Next.js", "TypeScript", "JavaScript", "HTML and CSS"],
+        support: ["User interface development and enhancement", "Accessibility and performance improvements", "Cross-browser issue resolution and maintenance"],
+      },
+      {
+        id: "backend",
+        title: "Backend",
+        description: "Backend services, APIs and integrations that support application workflows and business rules. We help build reliable service components and improve systems that need to scale or connect with other platforms.",
+        overview: "Depending on the project, delivery can include Java, .NET, Node.js, Python or Go services, REST API design, third-party integrations and data-processing workflows. We work with your architecture and operational needs, including error handling, performance, reliability, documentation and maintenance of existing services.",
+        technologies: ["Java", ".NET", "Node.js", "Python", "Go", "REST APIs"],
+        support: ["API and service development and integration", "Performance and reliability improvements", "Defect resolution and ongoing maintenance"],
+      },
+      {
+        id: "database",
+        title: "Database",
+        description: "Database engineering for application data, integrations and reporting workloads. We help teams improve data reliability and performance while planning changes with existing applications and business use in mind.",
+        overview: "Support may involve DB2, Oracle, PostgreSQL, SQL Server, MongoDB and Informatica, depending on your stack. Typical work includes schema and query review, data migration, application integration, reporting support, backup or operational considerations, and investigation of database issues affecting production.",
+        technologies: ["DB2", "PostgreSQL", "SQL Server", "MongoDB", "Oracle", "Informatica"],
+        support: ["Schema and query optimization", "Data migration and reporting support", "Database integration and production issue support"],
+      },
+      {
+        id: "qa-testing",
+        title: "QA/Testing",
+        description: "Quality assurance and software testing from early development through integration and release. Testing is aligned to project risks and user workflows so teams can identify issues before changes reach production.",
+        overview: "We can help define test scope, prepare scenarios and execute functional, regression, API, automated or performance checks. Findings are documented for resolution and retesting; support can also include release validation and improving repeatable test coverage as the application changes.",
+        technologies: ["Functional testing", "Regression testing", "API testing", "Test automation", "Performance testing"],
+        support: ["Test planning and execution", "Automation and regression coverage", "Performance checks, defect verification and release support"],
+      },
+      {
+        id: "procurement",
+        title: "Procurement",
+        description: "Technology and process support for procurement and supply-chain operations, including SAP-related initiatives. We help translate purchasing workflows into clearer system requirements and practical improvement work.",
+        overview: "Engagements may cover sourcing, supplier workflows, purchase-to-pay processes, SAP procurement configuration or integration, and the reporting that supports procurement teams. We can assist with process mapping, requirements, workflow digitization, system integration and validation, coordinating business and technical stakeholders around measurable operational needs.",
+        technologies: ["SAP procurement", "Sourcing", "Purchase-to-pay", "Supplier workflows", "Supply-chain integration"],
+        support: ["Procurement process mapping and digitization", "SAP procurement transformation and integration support", "Workflow, reporting and process improvement"],
+      },
+    ],
     benefits: ["Project-based or end-to-end delivery", "Engineering aligned to your architecture and processes", "Modernization that respects critical business operations"],
     cta: "Discuss a software project",
   },
@@ -44,9 +103,9 @@ export const solutionPages: SolutionPage[] = [
     slug: "hire-dedicated-developers",
     title: "Hire Dedicated Developers",
     eyebrow: "Add skills to your team",
-    description: "Access dedicated technical professionals and engineering teams to support your roadmap and delivery commitments.",
-    intro: "Bring in the roles your project needs, from individual specialists to a coordinated development team. We align on responsibilities, experience, availability and engagement terms before work begins.",
-    offerings: ["Java and .NET developers", "IBM i / AS400 specialists", "SAP consultants", "Frontend and backend engineers", "QA and automation engineers", "Technical leads and project managers"],
+    description: "Access software developers, procurement and supply chain consultants, QA/testing specialists, and cloud professionals for your delivery needs.",
+    intro: "Bring in the roles your project needs, from individual software and cloud specialists to procurement and quality professionals. We align on responsibilities, experience, availability and engagement terms before work begins.",
+    offerings: ["Java and .NET developers", "IBM i / AS400 specialists", "SAP consultants", "Procurement and supply chain consultants", "Frontend and backend engineers", "QA and software testing specialists", "Cloud and DevOps engineers", "Technical leads and project managers"],
     benefits: ["Hourly, monthly or project-based models where suitable", "Individual contributors or dedicated teams", "Skills and availability confirmed for each request"],
     cta: "Request developer profiles",
   },

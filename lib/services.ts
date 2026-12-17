@@ -14,6 +14,81 @@ export interface ServicePage {
 
 export const services: ServicePage[] = [
     {
+        slug: "implementation",
+        title: "Software and Enterprise Technology Implementation Services",
+        shortTitle: "Implementation",
+        metaDescription: "Plan and implement SAP, IBM i, cloud and custom software solutions with structured discovery, delivery, integration, testing and deployment support.",
+        hero: "Implement Technology Around the Way Your Business Works",
+        summary: "From a new application to an enterprise platform rollout, we guide implementation from requirements and solution design through configuration or development, integration, testing and release. The scope is shaped around your systems, users, operational constraints and business goals.",
+        primaryKeywords: ["software implementation", "SAP implementation", "enterprise technology implementation", "application deployment"],
+        industries: ["Manufacturing", "Retail", "Financial Services", "Healthcare", "Logistics"],
+        outcomes: [
+            "A clear delivery plan with agreed scope, milestones and ownership",
+            "Solutions integrated with the systems and workflows they depend on",
+            "Validated releases supported by user readiness and operational handover",
+        ],
+        offerings: [
+            "Requirements discovery, process mapping and implementation planning",
+            "SAP, IBM i / AS400, cloud and custom application implementation support",
+            "Configuration, development, data migration and system integration",
+            "Functional testing, release planning, documentation and go-live support",
+        ],
+        faqs: [
+            { question: "Can you work with our existing technology and delivery teams?", answer: "Yes. We align responsibilities, interfaces and delivery milestones with your internal teams, implementation partners and existing architecture." },
+            { question: "Do you provide support after go-live?", answer: "Yes. We can help with handover, stabilization, issue resolution and follow-on enhancements based on the support scope agreed for the project." },
+        ],
+    },
+    {
+        slug: "enhancement",
+        title: "Application and Platform Enhancement Services",
+        shortTitle: "Enhancement",
+        metaDescription: "Enhance existing applications and enterprise platforms with new capabilities, integrations, usability improvements and performance tuning while protecting business continuity.",
+        hero: "Improve Existing Systems Without Losing What Works",
+        summary: "We help teams extend established applications and platforms as requirements change. Enhancements can range from a focused feature or integration to a series of planned improvements, with attention to compatibility, testing and the effect on day-to-day operations.",
+        primaryKeywords: ["application enhancement", "software improvements", "IBM i application enhancement", "SAP enhancement services"],
+        industries: ["Manufacturing", "Retail", "Financial Services", "Healthcare", "Logistics"],
+        outcomes: [
+            "New business capabilities delivered within existing systems",
+            "Improved usability, integration and response times",
+            "Changes verified against existing workflows before release",
+        ],
+        offerings: [
+            "Feature development for web, mobile, SAP and IBM i / AS400 applications",
+            "RPG, COBOL, ABAP, Java, .NET and frontend application changes",
+            "API, database and third-party system integration",
+            "Code review, regression testing, performance tuning and release support",
+        ],
+        faqs: [
+            { question: "Can you enhance a system built by another provider?", answer: "Yes. We begin by understanding the code, interfaces, environment and release process, then agree a safe and testable scope for the change." },
+            { question: "How do you reduce risk when changing a live application?", answer: "We identify affected workflows and dependencies, use appropriate regression checks, and coordinate deployment timing and rollback considerations with your team." },
+        ],
+    },
+    {
+        slug: "support",
+        title: "Application Support and Maintenance Services",
+        shortTitle: "Support",
+        metaDescription: "Keep business applications reliable with ongoing technical support, incident investigation, maintenance, production fixes and planned platform improvements.",
+        hero: "Dependable Support for Business-Critical Applications",
+        summary: "Our application support helps your team investigate issues, maintain business software and plan routine changes. Support can cover modern applications, SAP and IBM i / AS400 environments, with response processes and service boundaries agreed to fit your operating model.",
+        primaryKeywords: ["application support services", "software maintenance", "SAP application support", "IBM i support"],
+        industries: ["Manufacturing", "Retail", "Financial Services", "Healthcare", "Logistics"],
+        outcomes: [
+            "Clearer ownership and prioritization for application issues",
+            "Reduced disruption through timely investigation and fixes",
+            "Better continuity through documentation and knowledge sharing",
+        ],
+        offerings: [
+            "Incident triage, troubleshooting and defect resolution",
+            "Application maintenance for SAP, IBM i / AS400 and custom software",
+            "Routine updates, minor enhancements and integration upkeep",
+            "Operational documentation, handover and agreed support reporting",
+        ],
+        faqs: [
+            { question: "Can support be tailored to our hours and escalation process?", answer: "We agree coverage, communication channels, priorities and escalation responsibilities with you before support starts." },
+            { question: "Do you support both older and newer applications?", answer: "Yes. Support can span established platforms such as IBM i / AS400 and newer web, cloud and enterprise applications, depending on the agreed scope." },
+        ],
+    },
+    {
         slug: "as400-modernization-migration",
         title: "AS400 Modernization and Migration Services",
         shortTitle: "AS400 Modernization",

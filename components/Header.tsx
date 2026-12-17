@@ -10,19 +10,37 @@ import { useRouter } from "next/navigation";
 
 const navigation = [
     { name: "Home", href: "/" },
-    { name: "Development", href: "/software-development" },
+    {
+        name: "Development",
+        href: "/software-development",
+        subItems: [
+            { name: "SAP", href: "/software-development/sap" },
+            { name: "Legacy", href: "/software-development/legacy" },
+            { name: "Front end", href: "/software-development/frontend" },
+            { name: "Backend", href: "/software-development/backend" },
+            { name: "Database", href: "/software-development/database" },
+            { name: "QA/Testing", href: "/software-development/qa-testing" },
+            { name: "Procurement", href: "/software-development/procurement" },
+        ],
+    },
     {
         name: "Partners",
         href: "#",
         subItems: [
-            { name: "IT Subcontracting", href: "/it-subcontracting" },
             { name: "Technology Partnerships", href: "/technology-partnerships" },
-            { name: "Legacy - AS400 / IBM i Expertise", href: "/as400-ibmi-expertise" },
             { name: "Hire Consultants / Developers", href: "/hire-dedicated-developers" },
-            { name: "Careers", href: "/careers" },
+            { name: "IT Subcontracting", href: "/it-subcontracting" },
         ]
     },
-    { name: "Services", href: "/services" },
+    {
+        name: "Services",
+        href: "/services",
+        subItems: [
+            { name: "Implementation", href: "/services/implementation" },
+            { name: "Enhancement", href: "/services/enhancement" },
+            { name: "Support", href: "/services/support" },
+        ],
+    },
 ];
 
 export function Header() {
@@ -30,7 +48,7 @@ export function Header() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [userEmail, setUserEmail] = useState<string | null>(null);
     const [dropdownOpen, setDropdownOpen] = useState(false);
-    const [expertiseDropdownOpen, setExpertiseDropdownOpen] = useState(false);
+    const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
     const router = useRouter();
 
     useEffect(() => {
@@ -102,19 +120,19 @@ export function Header() {
                             <div
                                 key={item.name}
                                 className="relative group"
-                                onMouseEnter={() => setExpertiseDropdownOpen(true)}
-                                onMouseLeave={() => setExpertiseDropdownOpen(false)}
+                                onMouseEnter={() => setOpenSubmenu(item.name)}
+                                onMouseLeave={() => setOpenSubmenu(current => current === item.name ? null : current)}
                             >
                                 <button
-                                    aria-expanded={expertiseDropdownOpen}
-                                    onFocus={() => setExpertiseDropdownOpen(true)}
+                                    aria-expanded={openSubmenu === item.name}
+                                    onFocus={() => setOpenSubmenu(item.name)}
                                     className="flex items-center gap-1 whitespace-nowrap text-sm font-medium text-gray-600 hover:text-primary transition-colors py-2"
                                 >
                                     {item.name}
-                                    <ChevronDown size={14} className={cn("transition-transform", expertiseDropdownOpen && "rotate-180")} />
+                                    <ChevronDown size={14} className={cn("transition-transform", openSubmenu === item.name && "rotate-180")} />
                                 </button>
                                 <AnimatePresence>
-                                    {expertiseDropdownOpen && (
+                                    {openSubmenu === item.name && (
                                         <motion.div
                                             initial={{ opacity: 0, y: 10 }}
                                             animate={{ opacity: 1, y: 0 }}
@@ -126,8 +144,8 @@ export function Header() {
                                                     <Link
                                                         key={sub.name}
                                                         href={sub.href}
-                                                        className="block px-4 py-2.5 text-sm font-medium text-gray-600 hover:text-primary hover:bg-gray-50 transition-all"
-                                                        onClick={() => setExpertiseDropdownOpen(false)}
+                                                        className={cn("block px-4 text-sm font-medium text-gray-600 hover:text-primary hover:bg-gray-50 transition-all", item.name === "Development" ? "py-1.5" : "py-2.5")}
+                                                        onClick={() => setOpenSubmenu(null)}
                                                     >
                                                         {sub.name}
                                                     </Link>
@@ -236,13 +254,13 @@ export function Header() {
                                         <div className="flex flex-col">
                                             <div
                                                 className="text-[26px] font-medium text-primary py-3 block border-b border-gray-100 flex items-center justify-between group"
-                                                onClick={() => setExpertiseDropdownOpen(!expertiseDropdownOpen)}
+                                                onClick={() => setOpenSubmenu(openSubmenu === item.name ? null : item.name)}
                                             >
                                                 {item.name}
-                                                <ChevronDown size={24} className={cn("text-secondary transition-transform", expertiseDropdownOpen && "rotate-180")} />
+                                                <ChevronDown size={24} className={cn("text-secondary transition-transform", openSubmenu === item.name && "rotate-180")} />
                                             </div>
                                             <AnimatePresence>
-                                                {expertiseDropdownOpen && (
+                                                {openSubmenu === item.name && (
                                                     <motion.div
                                                         initial={{ opacity: 0, height: 0 }}
                                                         animate={{ opacity: 1, height: "auto" }}
@@ -253,10 +271,10 @@ export function Header() {
                                                             <Link
                                                                 key={sub.name}
                                                                 href={sub.href}
-                                                                className="text-base font-medium text-primary/75 px-4 py-3 block flex items-center justify-between group pl-8 border-b border-gray-100/70"
+                                                                className={cn("text-base font-medium text-primary/75 px-4 block flex items-center justify-between group pl-8 border-b border-gray-100/70", item.name === "Development" ? "py-2" : "py-3")}
                                                                 onClick={() => {
                                                                     setMobileMenuOpen(false);
-                                                                    setExpertiseDropdownOpen(false);
+                                                                    setOpenSubmenu(null);
                                                                 }}
                                                             >
                                                                 {sub.name}
