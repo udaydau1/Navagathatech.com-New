@@ -97,8 +97,8 @@ function localRateLimit(key: string, limit: number, windowMs: number): "ok" | "l
 
 function getIpLimiter(): Ratelimit | null {
   if (ipLimiter !== undefined) return ipLimiter;
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
   ipLimiter = url && token ? new Ratelimit({ redis: new Redis({ url, token }), prefix: "navagatha:mailip", limiter: Ratelimit.slidingWindow(10, "1 h") }) : null;
   return ipLimiter;
 }

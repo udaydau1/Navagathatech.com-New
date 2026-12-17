@@ -18,10 +18,10 @@ export async function register() {
     ) {
       throw new Error("Cloudflare Turnstile test keys cannot be used in production.");
     }
-    for (const name of ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"]) {
-      if (!process.env[name]) {
-        throw new Error(`${name} must be set for serverless rate limiting.`);
-      }
+    const redisUrl = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+    const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+    if (!redisUrl || !redisToken) {
+      throw new Error("Upstash Redis REST URL and token must be set for serverless rate limiting.");
     }
   }
 }
